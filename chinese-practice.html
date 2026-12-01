@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2f7d5a">
+<title>语文基础专项刷题站</title>
+<style>
+:root{
+  --bg:#f4fbf6;--card:#ffffff;--ink:#183328;--muted:#6d8178;--line:#dbe9e0;
+  --green:#2f7d5a;--green2:#e7f5ec;--green3:#cce9d8;--danger:#b64a4a;--warn:#9a6a13;
+  --shadow:0 14px 34px rgba(33,83,59,.10);--radius:20px
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;background:linear-gradient(180deg,#edf8f1 0,#f8fcf9 34%,#f4fbf6 100%);color:var(--ink)}
+button,select,input{font:inherit}
+button{cursor:pointer}
+.wrap{max-width:1180px;margin:auto;padding:22px}
+.top{display:flex;justify-content:space-between;gap:18px;align-items:center;margin-bottom:18px}
+.brand h1{margin:0;font-size:28px;letter-spacing:.5px}
+.brand p{margin:6px 0 0;color:var(--muted)}
+.timerbox{background:#183d2e;color:#fff;padding:12px 16px;border-radius:16px;display:flex;align-items:center;gap:12px;box-shadow:var(--shadow)}
+.timer{font-variant-numeric:tabular-nums;font-size:22px;font-weight:800;min-width:92px}
+.grid{display:grid;grid-template-columns:300px 1fr;gap:18px}
+.panel,.quiz{background:rgba(255,255,255,.94);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.panel{padding:16px;align-self:start;position:sticky;top:14px}
+.statgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.stat{padding:11px;border-radius:14px;background:var(--green2)}
+.stat b{display:block;font-size:21px}
+.stat span{font-size:12px;color:var(--muted)}
+.section{border-top:1px solid var(--line);padding-top:14px;margin-top:14px}
+label.small{display:block;color:var(--muted);font-size:12px;margin-bottom:6px}
+select,.textbtn{width:100%;border:1px solid var(--line);background:#fff;padding:10px 11px;border-radius:12px;color:var(--ink)}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.primary{border:0;background:var(--green);color:#fff;padding:11px 14px;border-radius:12px;font-weight:700}
+.secondary{border:1px solid var(--line);background:#fff;color:var(--ink);padding:10px 12px;border-radius:12px}
+.ghost{border:0;background:transparent;color:inherit;padding:6px 8px}
+.danger{color:var(--danger)}
+.quiz{padding:22px;min-height:650px}
+.qtop{display:flex;justify-content:space-between;gap:16px;align-items:flex-start}
+.badges{display:flex;gap:8px;flex-wrap:wrap}
+.badge{font-size:12px;padding:6px 9px;border-radius:999px;background:var(--green2);color:#276847}
+.badge.warn{background:#fff3d8;color:#845807}
+.qnum{color:var(--muted);font-size:13px;text-align:right}
+.stem{font-size:19px;line-height:1.75;font-weight:650;white-space:pre-wrap;margin:18px 0}
+.options{display:grid;gap:10px}
+.option{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:15px;padding:13px 14px;background:#fff;transition:.15s}
+.option:hover{border-color:#9cc9ad;background:#fbfffc}
+.option.selected{border-color:var(--green);background:var(--green2)}
+.option.correct{border-color:#3a9166;background:#e9f7ef}
+.option.wrong{border-color:#cf7171;background:#fff0f0}
+.key{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#eef4f0;font-weight:800;flex:0 0 30px}
+.option input{display:none}
+.explain{margin-top:16px;padding:15px;border-radius:15px;background:#f7faf8;border:1px solid var(--line);line-height:1.7}
+.explain strong{color:var(--green)}
+.source{margin-top:10px;color:var(--muted);font-size:12px}
+.nav{display:flex;gap:9px;margin-top:18px;flex-wrap:wrap}
+.nav button{min-height:42px}
+.spacer{flex:1}
+.progressline{height:8px;border-radius:999px;background:#e7eee9;overflow:hidden;margin:14px 0 8px}
+.progressline i{display:block;height:100%;background:var(--green);width:0}
+.micro{font-size:12px;color:var(--muted);display:flex;justify-content:space-between;gap:10px}
+.palette{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;max-height:190px;overflow:auto;padding-right:2px}
+.pal{aspect-ratio:1;border-radius:9px;border:1px solid var(--line);background:#fff;font-size:12px}
+.pal.done{background:#dff2e7;border-color:#a8d4b9}
+.pal.wrong{background:#ffe1e1;border-color:#e6aaaa}
+.pal.current{outline:2px solid var(--green)}
+.empty{display:grid;place-items:center;min-height:440px;text-align:center;color:var(--muted)}
+.saveNote{font-size:12px;color:var(--muted);margin-top:8px;text-align:center}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#16382b;color:#fff;padding:10px 14px;border-radius:12px;opacity:0;pointer-events:none;transition:.2s;z-index:9}
+.toast.show{opacity:1}
+.modal{position:fixed;inset:0;background:rgba(15,34,26,.45);display:none;place-items:center;padding:20px;z-index:10}
+.modal.show{display:grid}.modalbox{width:min(560px,100%);background:#fff;border-radius:20px;padding:20px;box-shadow:var(--shadow)}
+.modalbox h3{margin-top:0}.modalbox textarea{width:100%;height:150px;border:1px solid var(--line);border-radius:12px;padding:10px}
+.kbd{font-size:11px;border:1px solid #cbd8d0;border-bottom-width:2px;border-radius:5px;padding:1px 5px;background:#fff;color:#5a6e64}
+@media(max-width:840px){
+  .wrap{padding:12px}.top{align-items:flex-start}.brand h1{font-size:22px}.brand p{font-size:13px}
+  .grid{grid-template-columns:1fr}.panel{position:static}.quiz{padding:16px;min-height:560px}
+  .palette{grid-template-columns:repeat(10,1fr)}.stem{font-size:17px}
+  .timerbox{padding:10px 12px}.timer{font-size:18px;min-width:78px}
+}
+@media(max-width:520px){
+  .top{flex-direction:column}.timerbox{width:100%;justify-content:space-between}
+  .palette{grid-template-columns:repeat(8,1fr)}.qtop{flex-direction:column}.qnum{text-align:left}
+  .nav .spacer{display:none}.nav button{flex:1}
+}
+@media(max-width:840px){.quiz{grid-row:1;min-height:0}.panel{grid-row:2}.nav{position:sticky;bottom:0;background:#fff;padding:8px 0;z-index:2}.option{min-height:52px}.palette{max-height:140px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="brand">
+      <h1>🌿 语文基础专项刷题站</h1>
+      <p>上海教招市综合专项｜164道原创仿编题｜选完即解析</p>
+    </div>
+    <div class="timerbox">
+      <span>⏱</span><span id="timer" class="timer">00:00:00</span>
+      <button id="timerToggle" class="ghost">暂停</button>
+      <button id="timerReset" class="ghost">重置</button>
+    </div>
+  </div>
+
+  <div class="grid">
+    <aside class="panel">
+      <div class="statgrid">
+        <div class="stat"><b id="statDone">0</b><span>已作答</span></div>
+        <div class="stat"><b id="statAcc">—</b><span>正确率</span></div>
+        <div class="stat"><b id="statWrong">0</b><span>错题</span></div>
+        <div class="stat"><b id="statFav">0</b><span>收藏</span></div>
+      </div>
+
+      <div class="section">
+        <label class="small">练习模式</label>
+        <select id="mode">
+          <option value="all">全部题目</option>
+          <option value="unanswered">未做题</option>
+          <option value="wrong">错题回练</option>
+          <option value="favorite">收藏题</option>
+          
+        </select>
+        <label class="small" style="margin-top:10px">题型筛选</label>
+        <select id="category"></select>
+        <div class="row" style="margin-top:10px">
+          <button id="shuffleBtn" class="secondary">🔀 随机顺序</button>
+          <button id="resetOrderBtn" class="secondary">↕ 顺序刷题</button>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="progressline"><i id="progressbar"></i></div>
+        <div class="micro"><span id="progressText">0 / 0</span><span id="saveTime">尚未作答</span></div>
+      </div>
+
+      <div class="section">
+        <label class="small">题号导航</label>
+        <div id="palette" class="palette"></div>
+      </div>
+
+      <div class="section">
+        <label class="small">☁️ 跨设备云同步</label>
+        <div class="row">
+          <input id="syncCode" class="textbtn" placeholder="输入同步码（至少8位）" autocomplete="off">
+          <button id="syncBtn" class="secondary">同步</button>
+        </div>
+        <div id="syncStatus" class="saveNote">电脑和手机输入同一个同步码即可共享进度。</div>
+      </div>
+
+      <div class="section">
+        <button id="saveExit" class="primary" style="width:100%">💾 保存退出</button>
+        <div class="row" style="margin-top:8px">
+          <button id="exportBtn" class="secondary">导出存档</button>
+          <button id="importBtn" class="secondary">导入存档</button>
+        </div>
+        <button id="clearBtn" class="secondary danger" style="width:100%;margin-top:8px">清空全部进度</button>
+        <div class="saveNote">本机自动保存；设置同步码后也可云端同步。</div><details class="saveNote"><summary>题库说明与参考来源</summary>参考题型来源：一苇轩高中语文题库 https://www.gzywtk.com/kaodian/；华图在线 https://wx.huatu.com/tiku/index/3/200100054；二一教育 https://zy.21cnjy.com/9869074；教育在线 https://www.eol.cn/chengkao/ck-wyw/20250710195653.html。本站新增题目为原创仿编，非网站原题或上海教招真题。</details><a class="saveNote" href="./index.html">返回原综合题库</a>
+      </div>
+    </aside>
+
+    <main id="quiz" class="quiz"></main>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+<input type="file" id="importFile" accept=".json" hidden>
+
+<script>
+const QUESTIONS = [{"id":1,"category":"近义词辨析","stem":"有关部门将对虚假宣传行为进行____。","options":[{"key":"A","text":"查处"},{"key":"B","text":"查阅"},{"key":"C","text":"查找"},{"key":"D","text":"查验"}],"answer":"A","explanation":"查处指调查并处理违法违规行为；查阅是阅读资料，查验是检查验证。","source":"原创仿编｜参考华图逻辑填空、一苇轩词语考点","incomplete":false},{"id":2,"category":"近义词辨析","stem":"研究人员对实验数据进行了反复____，确保计算结果准确。","options":[{"key":"A","text":"核发"},{"key":"B","text":"核准"},{"key":"C","text":"核销"},{"key":"D","text":"核算"}],"answer":"D","explanation":"核算指审核计算；核准是审核批准，核销是审核后注销，核发是审核发放。","source":"原创仿编｜参考华图逻辑填空、一苇轩词语考点","incomplete":false},{"id":3,"category":"近义词辨析","stem":"随着阅读活动深入开展，校园逐渐形成了良好的阅读____。","options":[{"key":"A","text":"态势"},{"key":"B","text":"风貌"},{"key":"C","text":"氛围"},{"key":"D","text":"形态"}],"answer":"C","explanation":"氛围指周围形成的气氛和情调；风貌侧重面貌，态势侧重发展趋势。","source":"原创仿编｜参考华图逻辑填空、一苇轩词语考点","incomplete":false},{"id":4,"category":"近义词辨析","stem":"新的管理办法自下月起正式____。","options":[{"key":"A","text":"试行"},{"key":"B","text":"施行"},{"key":"C","text":"履行"},{"key":"D","text":"践行"}],"answer":"B","explanation":"施行指法令、办法等正式实行；试行是试验性实施，履行常搭配义务、职责。","source":"原创仿编｜参考华图逻辑填空、一苇轩词语考点","incomplete":false},{"id":5,"category":"近义词辨析","stem":"工作人员按照合同约定认真____自己的职责。","options":[{"key":"A","text":"施行"},{"key":"B","text":"履行"},{"key":"C","text":"发行"},{"key":"D","text":"通行"}],"answer":"B","explanation":"履行职责是固定搭配，施行的对象多是法律、制度。","source":"原创仿编｜参考华图逻辑填空、一苇轩词语考点","incomplete":false},{"id":6,"category":"近义词辨析","stem":"博物馆的工作人员正在____一批受损的古籍。","options":[{"key":"A","text":"修复"},{"key":"B","text":"修订"},{"key":"C","text":"修饰"},{"key":"D","text":"修正"}],"answer":"A","explanation":"修复是恢复原有状态；修订针对文字制度，修饰侧重装饰或语言。","source":"原创仿编｜参考华图逻辑填空、一苇轩词语考点","incomplete":false},{"id":7,"category":"近义词辨析","stem":"学校充分____学生的个体差异，实施分层指导。","options":[{"key":"A","text":"敬仰"},{"key":"B","text":"尊敬"},{"key":"C","text":"崇敬"},{"key":"D","text":"尊重"}],"answer":"D","explanation":"尊重可用于差异、权利、意见；其余多用于值得敬重的人。","source":"原创仿编｜参考华图逻辑填空、一苇轩词语考点","incomplete":false},{"id":8,"category":"近义词辨析","stem":"这项研究为政策制定提供了可靠的事实____。","options":[{"key":"A","text":"依附"},{"key":"B","text":"依赖"},{"key":"C","text":"依据"},{"key":"D","text":"依从"}],"answer":"C","explanation":"依据指作为根据的事实或材料；其余词不能表示根据。","source":"原创仿编｜参考华图逻辑填空、一苇轩词语考点","incomplete":false},{"id":9,"category":"近义词辨析","stem":"他的解释与事实明显不符，不能作为____结论的理由。","options":[{"key":"A","text":"推行"},{"key":"B","text":"推举"},{"key":"C","text":"推翻"},{"key":"D","text":"推让"}],"answer":"C","explanation":"推翻指否定原有结论；推举是推荐，推行是普遍实行。","source":"原创仿编｜参考华图逻辑填空、一苇轩词语考点","incomplete":false},{"id":10,"category":"近义词辨析","stem":"面对质疑，研究者应当以证据____自己的观点。","options":[{"key":"A","text":"认证"},{"key":"B","text":"论证"},{"key":"C","text":"见证"},{"key":"D","text":"取证"}],"answer":"B","explanation":"论证指用论据证明观点；认证是证明身份或资格，取证是搜集证据。","source":"原创仿编｜参考华图逻辑填空、一苇轩词语考点","incomplete":false},{"id":11,"category":"近义词辨析","stem":"展览的设计力求____历史场景，让观众身临其境。","options":[{"key":"A","text":"再现"},{"key":"B","text":"出现"},{"key":"C","text":"呈报"},{"key":"D","text":"现行"}],"answer":"A","explanation":"再现表示使过去的事物重新呈现。","source":"原创仿编｜参考华图逻辑填空、一苇轩词语考点","incomplete":false},{"id":12,"category":"近义词辨析","stem":"由于长期受到水流冲刷，河岸逐渐被____。","options":[{"key":"A","text":"侵犯"},{"key":"B","text":"侵占"},{"key":"C","text":"侵害"},{"key":"D","text":"侵蚀"}],"answer":"D","explanation":"侵蚀适用于物质逐渐受到损害；侵占、侵犯常用于权益或领地。","source":"原创仿编｜参考华图逻辑填空、一苇轩词语考点","incomplete":false},{"id":13,"category":"近义词辨析","stem":"企业应依法保护消费者的合法____。","options":[{"key":"A","text":"权柄"},{"key":"B","text":"权势"},{"key":"C","text":"权威"},{"key":"D","text":"权益"}],"answer":"D","explanation":"合法权益指依法享有的权利和利益。","source":"原创仿编｜参考华图逻辑填空、一苇轩词语考点","incomplete":false},{"id":14,"category":"近义词辨析","stem":"这件事情的具体经过尚未查清，不宜过早作出____。","options":[{"key":"A","text":"判决书"},{"key":"B","text":"断言"},{"key":"C","text":"判断"},{"key":"D","text":"裁定书"}],"answer":"C","explanation":"作出判断指根据情况形成认识；其余不符合一般事实研判语境或搭配。","source":"原创仿编｜参考华图逻辑填空、一苇轩词语考点","incomplete":false},{"id":15,"category":"近义词辨析","stem":"新技术的应用有效____了重复劳动的负担。","options":[{"key":"A","text":"减弱"},{"key":"B","text":"减轻"},{"key":"C","text":"减退"},{"key":"D","text":"减免"}],"answer":"B","explanation":"负担通常与减轻搭配；减弱力度，减退兴趣，减免税费。","source":"原创仿编｜参考华图逻辑填空、一苇轩词语考点","incomplete":false},{"id":16,"category":"近义词辨析","stem":"这篇文章的结构____，各个部分相互照应。","options":[{"key":"A","text":"严谨"},{"key":"B","text":"严格"},{"key":"C","text":"严厉"},{"key":"D","text":"严酷"}],"answer":"A","explanation":"严谨形容结构、思维周密；严格多形容要求，严厉形容态度或处罚。","source":"原创仿编｜参考华图逻辑填空、一苇轩词语考点","incomplete":false},{"id":17,"category":"近义词辨析","stem":"老师耐心地____学生分析问题，而不是直接公布答案。","options":[{"key":"A","text":"引导"},{"key":"B","text":"领导"},{"key":"C","text":"指派"},{"key":"D","text":"支配"}],"answer":"A","explanation":"引导强调指引方向；领导、支配强调管理或控制。","source":"原创仿编｜参考华图逻辑填空、一苇轩词语考点","incomplete":false},{"id":18,"category":"近义词辨析","stem":"经过多轮征求意见，方案的细节进一步得到____。","options":[{"key":"A","text":"完好"},{"key":"B","text":"完结"},{"key":"C","text":"完工"},{"key":"D","text":"完善"}],"answer":"D","explanation":"完善指使之完备；完结、完工强调完成，完好强调无损坏。","source":"原创仿编｜参考华图逻辑填空、一苇轩词语考点","incomplete":false},{"id":19,"category":"近义词辨析","stem":"工作人员必须____个人信息，不得擅自向外披露。","options":[{"key":"A","text":"保修"},{"key":"B","text":"保管"},{"key":"C","text":"保密"},{"key":"D","text":"保全"}],"answer":"C","explanation":"保密指不泄露秘密；其余不直接对应披露信息的限制。","source":"原创仿编｜参考华图逻辑填空、一苇轩词语考点","incomplete":false},{"id":20,"category":"近义词辨析","stem":"为了防止误解，通知应当使用____的语言，避免含混。","options":[{"key":"A","text":"明丽"},{"key":"B","text":"明确"},{"key":"C","text":"明朗"},{"key":"D","text":"明净"}],"answer":"B","explanation":"明确强调意思清楚确定；明丽、明净侧重视觉，明朗也可指形势或情绪。","source":"原创仿编｜参考华图逻辑填空、一苇轩词语考点","incomplete":false},{"id":21,"category":"近义词辨析","stem":"在评估结果之前，需要先____数据的真实性。","options":[{"key":"A","text":"核发"},{"key":"B","text":"核实"},{"key":"C","text":"核定"},{"key":"D","text":"核销"}],"answer":"B","explanation":"核实是审查确认是否真实；核发指审核后发放。","source":"原创仿编｜参考华图逻辑填空、一苇轩词语考点","incomplete":false},{"id":22,"category":"近义词辨析","stem":"学校借助多种渠道____学生的阅读兴趣。","options":[{"key":"A","text":"激发"},{"key":"B","text":"爆发"},{"key":"C","text":"迸发"},{"key":"D","text":"触犯"}],"answer":"A","explanation":"激发是引起积极情绪或兴趣；爆发、迸发多用于突然发生或涌现。","source":"原创仿编｜参考华图逻辑填空、一苇轩词语考点","incomplete":false},{"id":23,"category":"近义词辨析","stem":"作家通过细腻的描写____人物复杂的内心世界。","options":[{"key":"A","text":"揭幕"},{"key":"B","text":"揭发"},{"key":"C","text":"揭晓"},{"key":"D","text":"揭示"}],"answer":"D","explanation":"揭示指使本来不易看到的内容显现；揭发针对坏人坏事，揭晓针对结果。","source":"原创仿编｜参考华图逻辑填空、一苇轩词语考点","incomplete":false},{"id":24,"category":"近义词辨析","stem":"随着证据不断增加，原来的假设被进一步____。","options":[{"key":"A","text":"证言"},{"key":"B","text":"证件"},{"key":"C","text":"证实"},{"key":"D","text":"认证书"}],"answer":"C","explanation":"证实指证明真实，其他选项为名词。","source":"原创仿编｜参考华图逻辑填空、一苇轩词语考点","incomplete":false},{"id":25,"category":"近义词辨析","stem":"双方经过多轮谈判，终于____了一致意见。","options":[{"key":"A","text":"形成了"},{"key":"B","text":"造成"},{"key":"C","text":"达成"},{"key":"D","text":"组成"}],"answer":"C","explanation":"达成一致意见是常见搭配；选项‘形成了’代入后重复‘了’。","source":"原创仿编｜参考华图逻辑填空、一苇轩词语考点","incomplete":false},{"id":26,"category":"近义词辨析","stem":"在突发事件中，应及时____不实消息，避免谣言扩散。","options":[{"key":"A","text":"澄澈"},{"key":"B","text":"澄清"},{"key":"C","text":"清洗"},{"key":"D","text":"澄明"}],"answer":"B","explanation":"澄清不实消息指弄清事实、消除误解。","source":"原创仿编｜参考华图逻辑填空、一苇轩词语考点","incomplete":false},{"id":27,"category":"近义词辨析","stem":"教师需要不断____自己的知识结构，使其更加合理。","options":[{"key":"A","text":"优化"},{"key":"B","text":"美化"},{"key":"C","text":"绿化"},{"key":"D","text":"简化"}],"answer":"A","explanation":"优化强调使结构更合理，而简化仅表示减少复杂程度。","source":"原创仿编｜参考华图逻辑填空、一苇轩词语考点","incomplete":false},{"id":28,"category":"近义词辨析","stem":"这份文件对申报材料的格式作出了具体____。","options":[{"key":"A","text":"规则化"},{"key":"B","text":"规矩"},{"key":"C","text":"规范化"},{"key":"D","text":"规定"}],"answer":"D","explanation":"作出规定是常见动宾搭配，强调明确要求。","source":"原创仿编｜参考华图逻辑填空、一苇轩词语考点","incomplete":false},{"id":29,"category":"近义词辨析","stem":"工作人员将____所有报名者的身份信息，以免出现冒名情况。","options":[{"key":"A","text":"对照着"},{"key":"B","text":"对付"},{"key":"C","text":"对应"},{"key":"D","text":"核对"}],"answer":"D","explanation":"核对强调检查是否相符。","source":"原创仿编｜参考华图逻辑填空、一苇轩词语考点","incomplete":false},{"id":30,"category":"近义词辨析","stem":"这位作者善于从平凡生活中____具有代表性的写作素材。","options":[{"key":"A","text":"锻炼"},{"key":"B","text":"冶炼"},{"key":"C","text":"提炼"},{"key":"D","text":"精炼厂"}],"answer":"C","explanation":"提炼指从材料中选取精华；冶炼多用于金属，锻炼多用于身体或能力。","source":"原创仿编｜参考华图逻辑填空、一苇轩词语考点","incomplete":false},{"id":31,"category":"近义词辨析","stem":"项目顺利完成，离不开各部门之间的密切____。","options":[{"key":"A","text":"配置"},{"key":"B","text":"配合"},{"key":"C","text":"配制"},{"key":"D","text":"配给"}],"answer":"B","explanation":"配合指彼此协作；配置指安排资源，配制常指调配制成。","source":"原创仿编｜参考华图逻辑填空、一苇轩词语考点","incomplete":false},{"id":32,"category":"近义词辨析","stem":"这项改革正在稳步推进，已呈现持续向好的____。","options":[{"key":"A","text":"态势"},{"key":"B","text":"形态"},{"key":"C","text":"姿态"},{"key":"D","text":"仪态"}],"answer":"A","explanation":"态势包含发展趋势，形态是外在形式，姿态和仪态多指姿势或态度。","source":"原创仿编｜参考华图逻辑填空、一苇轩词语考点","incomplete":false},{"id":33,"category":"近义词辨析","stem":"他没有正面回答问题，而是有意____了讨论的焦点。","options":[{"key":"A","text":"转移"},{"key":"B","text":"转让"},{"key":"C","text":"转交"},{"key":"D","text":"转运"}],"answer":"A","explanation":"转移焦点指使注意力转向别处。","source":"原创仿编｜参考华图逻辑填空、一苇轩词语考点","incomplete":false},{"id":34,"category":"近义词辨析","stem":"为了不影响其他读者，请在图书馆内保持____。","options":[{"key":"A","text":"安稳"},{"key":"B","text":"安详"},{"key":"C","text":"安逸"},{"key":"D","text":"安静"}],"answer":"D","explanation":"安静指没有声响或喧闹；安详多指神态，安逸指舒适。","source":"原创仿编｜参考华图逻辑填空、一苇轩词语考点","incomplete":false},{"id":35,"category":"近义词辨析","stem":"调查结果与先前的预测存在明显____。","options":[{"key":"A","text":"差错率"},{"key":"B","text":"差遣"},{"key":"C","text":"差异"},{"key":"D","text":"差额款"}],"answer":"C","explanation":"差异指不同之处；差遣指派遣。","source":"原创仿编｜参考华图逻辑填空、一苇轩词语考点","incomplete":false},{"id":36,"category":"近义词辨析","stem":"他的论述缺乏事实支持，观点显得十分____。","options":[{"key":"A","text":"空旷"},{"key":"B","text":"空泛"},{"key":"C","text":"空闲"},{"key":"D","text":"空灵"}],"answer":"B","explanation":"空泛指内容空洞、不具体；其他侧重空间、时间或艺术风格。","source":"原创仿编｜参考华图逻辑填空、一苇轩词语考点","incomplete":false},{"id":37,"category":"成语字义","stem":"下列对“不刊之论”中的“刊”解释正确的一项是（ ）。","options":[{"key":"A","text":"刊登"},{"key":"B","text":"删改"},{"key":"C","text":"雕刻"},{"key":"D","text":"公布"}],"answer":"B","explanation":"“刊”在“不刊之论”中指删改，应结合整个成语理解，不能仅按现代常用义判断。","source":"原创仿编｜参考二一教育字音字形字义专项、教育在线词义题型","incomplete":false},{"id":38,"category":"成语字义","stem":"下列对“屡试不爽”中的“爽”解释正确的一项是（ ）。","options":[{"key":"A","text":"差错"},{"key":"B","text":"愉快"},{"key":"C","text":"清凉"},{"key":"D","text":"直率"}],"answer":"A","explanation":"“爽”在“屡试不爽”中指差错，应结合整个成语理解，不能仅按现代常用义判断。","source":"原创仿编｜参考二一教育字音字形字义专项、教育在线词义题型","incomplete":false},{"id":39,"category":"成语字义","stem":"下列对“不速之客”中的“速”解释正确的一项是（ ）。","options":[{"key":"A","text":"速度"},{"key":"B","text":"迅速"},{"key":"C","text":"催促"},{"key":"D","text":"邀请"}],"answer":"D","explanation":"“速”在“不速之客”中指邀请，应结合整个成语理解，不能仅按现代常用义判断。","source":"原创仿编｜参考二一教育字音字形字义专项、教育在线词义题型","incomplete":false},{"id":40,"category":"成语字义","stem":"下列对“不名一文”中的“名”解释正确的一项是（ ）。","options":[{"key":"A","text":"名声"},{"key":"B","text":"命名"},{"key":"C","text":"占有"},{"key":"D","text":"说出"}],"answer":"C","explanation":"“名”在“不名一文”中指占有，应结合整个成语理解，不能仅按现代常用义判断。","source":"原创仿编｜参考二一教育字音字形字义专项、教育在线词义题型","incomplete":false},{"id":41,"category":"成语字义","stem":"下列对“文不加点”中的“点”解释正确的一项是（ ）。","options":[{"key":"A","text":"点明"},{"key":"B","text":"标点"},{"key":"C","text":"涂改"},{"key":"D","text":"点缀"}],"answer":"C","explanation":"“点”在“文不加点”中指涂改，应结合整个成语理解，不能仅按现代常用义判断。","source":"原创仿编｜参考二一教育字音字形字义专项、教育在线词义题型","incomplete":false},{"id":42,"category":"成语字义","stem":"下列对“细大不捐”中的“捐”解释正确的一项是（ ）。","options":[{"key":"A","text":"捐赠"},{"key":"B","text":"舍弃"},{"key":"C","text":"募集"},{"key":"D","text":"贡献"}],"answer":"B","explanation":"“捐”在“细大不捐”中指舍弃，应结合整个成语理解，不能仅按现代常用义判断。","source":"原创仿编｜参考二一教育字音字形字义专项、教育在线词义题型","incomplete":false},{"id":43,"category":"成语字义","stem":"下列对“久假不归”中的“假”解释正确的一项是（ ）。","options":[{"key":"A","text":"借"},{"key":"B","text":"虚假"},{"key":"C","text":"假期"},{"key":"D","text":"假设"}],"answer":"A","explanation":"“假”在“久假不归”中指借，应结合整个成语理解，不能仅按现代常用义判断。","source":"原创仿编｜参考二一教育字音字形字义专项、教育在线词义题型","incomplete":false},{"id":44,"category":"成语字义","stem":"下列对“不胫而走”中的“胫”解释正确的一项是（ ）。","options":[{"key":"A","text":"手臂"},{"key":"B","text":"脚掌"},{"key":"C","text":"膝盖"},{"key":"D","text":"小腿"}],"answer":"D","explanation":"“胫”在“不胫而走”中指小腿，应结合整个成语理解，不能仅按现代常用义判断。","source":"原创仿编｜参考二一教育字音字形字义专项、教育在线词义题型","incomplete":false},{"id":45,"category":"成语字义","stem":"下列对“独具慧眼”中的“慧”解释正确的一项是（ ）。","options":[{"key":"A","text":"和善"},{"key":"B","text":"恩惠"},{"key":"C","text":"仁慈"},{"key":"D","text":"聪明"}],"answer":"D","explanation":"“慧”在“独具慧眼”中指聪明，应结合整个成语理解，不能仅按现代常用义判断。","source":"原创仿编｜参考二一教育字音字形字义专项、教育在线词义题型","incomplete":false},{"id":46,"category":"成语字义","stem":"下列对“不经之谈”中的“经”解释正确的一项是（ ）。","options":[{"key":"A","text":"经书"},{"key":"B","text":"经过"},{"key":"C","text":"常理"},{"key":"D","text":"经营"}],"answer":"C","explanation":"“经”在“不经之谈”中指常理，应结合整个成语理解，不能仅按现代常用义判断。","source":"原创仿编｜参考二一教育字音字形字义专项、教育在线词义题型","incomplete":false},{"id":47,"category":"成语字义","stem":"下列对“差强人意”中的“差”解释正确的一项是（ ）。","options":[{"key":"A","text":"差劲"},{"key":"B","text":"尚且、略微"},{"key":"C","text":"差遣"},{"key":"D","text":"差额"}],"answer":"B","explanation":"“差”在“差强人意”中指尚且、略微，应结合整个成语理解，不能仅按现代常用义判断。","source":"原创仿编｜参考二一教育字音字形字义专项、教育在线词义题型","incomplete":false},{"id":48,"category":"成语字义","stem":"下列对“首当其冲”中的“冲”解释正确的一项是（ ）。","options":[{"key":"A","text":"要冲、冲击的目标"},{"key":"B","text":"冲动"},{"key":"C","text":"冲洗"},{"key":"D","text":"冲突"}],"answer":"A","explanation":"“冲”在“首当其冲”中指要冲、冲击的目标，应结合整个成语理解，不能仅按现代常用义判断。","source":"原创仿编｜参考二一教育字音字形字义专项、教育在线词义题型","incomplete":false},{"id":49,"category":"成语字义","stem":"下列对“义愤填膺”中的“膺”解释正确的一项是（ ）。","options":[{"key":"A","text":"胸膛"},{"key":"B","text":"肩膀"},{"key":"C","text":"腹部"},{"key":"D","text":"背部"}],"answer":"A","explanation":"“膺”在“义愤填膺”中指胸膛，应结合整个成语理解，不能仅按现代常用义判断。","source":"原创仿编｜参考二一教育字音字形字义专项、教育在线词义题型","incomplete":false},{"id":50,"category":"成语字义","stem":"下列对“怙恶不悛”中的“悛”解释正确的一项是（ ）。","options":[{"key":"A","text":"责备"},{"key":"B","text":"迟疑"},{"key":"C","text":"停止"},{"key":"D","text":"悔改"}],"answer":"D","explanation":"“悛”在“怙恶不悛”中指悔改，应结合整个成语理解，不能仅按现代常用义判断。","source":"原创仿编｜参考二一教育字音字形字义专项、教育在线词义题型","incomplete":false},{"id":51,"category":"成语字义","stem":"下列对“安然无恙”中的“恙”解释正确的一项是（ ）。","options":[{"key":"A","text":"过失"},{"key":"B","text":"忧愁"},{"key":"C","text":"疾病"},{"key":"D","text":"灾难"}],"answer":"C","explanation":"“恙”在“安然无恙”中指疾病，应结合整个成语理解，不能仅按现代常用义判断。","source":"原创仿编｜参考二一教育字音字形字义专项、教育在线词义题型","incomplete":false},{"id":52,"category":"成语字义","stem":"下列对“令人发指”中的“指”解释正确的一项是（ ）。","options":[{"key":"A","text":"指责"},{"key":"B","text":"竖立"},{"key":"C","text":"指示"},{"key":"D","text":"手指"}],"answer":"B","explanation":"“指”在“令人发指”中指竖立，应结合整个成语理解，不能仅按现代常用义判断。","source":"原创仿编｜参考二一教育字音字形字义专项、教育在线词义题型","incomplete":false},{"id":53,"category":"成语字义","stem":"下列对“不期而遇”中的“期”解释正确的一项是（ ）。","options":[{"key":"A","text":"时期"},{"key":"B","text":"约定"},{"key":"C","text":"期待"},{"key":"D","text":"期限"}],"answer":"B","explanation":"“期”在“不期而遇”中指约定，应结合整个成语理解，不能仅按现代常用义判断。","source":"原创仿编｜参考二一教育字音字形字义专项、教育在线词义题型","incomplete":false},{"id":54,"category":"成语字义","stem":"下列对“在数难逃”中的“数”解释正确的一项是（ ）。","options":[{"key":"A","text":"命数"},{"key":"B","text":"数字"},{"key":"C","text":"数目"},{"key":"D","text":"列举"}],"answer":"A","explanation":"“数”在“在数难逃”中指命数，应结合整个成语理解，不能仅按现代常用义判断。","source":"原创仿编｜参考二一教育字音字形字义专项、教育在线词义题型","incomplete":false},{"id":55,"category":"成语字义","stem":"下列对“罄竹难书”中的“罄”解释正确的一项是（ ）。","options":[{"key":"A","text":"庆祝"},{"key":"B","text":"敲响"},{"key":"C","text":"盛放"},{"key":"D","text":"用尽"}],"answer":"D","explanation":"“罄”在“罄竹难书”中指用尽，应结合整个成语理解，不能仅按现代常用义判断。","source":"原创仿编｜参考二一教育字音字形字义专项、教育在线词义题型","incomplete":false},{"id":56,"category":"成语字义","stem":"下列对“暴殄天物”中的“殄”解释正确的一项是（ ）。","options":[{"key":"A","text":"珍藏"},{"key":"B","text":"展示"},{"key":"C","text":"灭绝、糟蹋"},{"key":"D","text":"保护"}],"answer":"C","explanation":"“殄”在“暴殄天物”中指灭绝、糟蹋，应结合整个成语理解，不能仅按现代常用义判断。","source":"原创仿编｜参考二一教育字音字形字义专项、教育在线词义题型","incomplete":false},{"id":57,"category":"成语字义","stem":"下列对“相形见绌”中的“绌”解释正确的一项是（ ）。","options":[{"key":"A","text":"退让"},{"key":"B","text":"突出"},{"key":"C","text":"不足"},{"key":"D","text":"羞怯"}],"answer":"C","explanation":"“绌”在“相形见绌”中指不足，应结合整个成语理解，不能仅按现代常用义判断。","source":"原创仿编｜参考二一教育字音字形字义专项、教育在线词义题型","incomplete":false},{"id":58,"category":"成语字义","stem":"下列对“一筹莫展”中的“筹”解释正确的一项是（ ）。","options":[{"key":"A","text":"筹款"},{"key":"B","text":"计策"},{"key":"C","text":"钱财"},{"key":"D","text":"筹办"}],"answer":"B","explanation":"“筹”在“一筹莫展”中指计策，应结合整个成语理解，不能仅按现代常用义判断。","source":"原创仿编｜参考二一教育字音字形字义专项、教育在线词义题型","incomplete":false},{"id":59,"category":"成语字义","stem":"下列对“积重难返”中的“返”解释正确的一项是（ ）。","options":[{"key":"A","text":"回到原来的状态"},{"key":"B","text":"返还物品"},{"key":"C","text":"往返奔波"},{"key":"D","text":"回报"}],"answer":"A","explanation":"“返”在“积重难返”中指回到原来的状态，应结合整个成语理解，不能仅按现代常用义判断。","source":"原创仿编｜参考二一教育字音字形字义专项、教育在线词义题型","incomplete":false},{"id":60,"category":"成语字义","stem":"下列对“正襟危坐”中的“危”解释正确的一项是（ ）。","options":[{"key":"A","text":"危急"},{"key":"B","text":"危险"},{"key":"C","text":"高耸"},{"key":"D","text":"端正"}],"answer":"D","explanation":"“危”在“正襟危坐”中指端正，应结合整个成语理解，不能仅按现代常用义判断。","source":"原创仿编｜参考二一教育字音字形字义专项、教育在线词义题型","incomplete":false},{"id":61,"category":"成语字义","stem":"下列对“不足为训”中的“训”解释正确的一项是（ ）。","options":[{"key":"A","text":"教诲"},{"key":"B","text":"训斥"},{"key":"C","text":"训练"},{"key":"D","text":"准则、典范"}],"answer":"D","explanation":"“训”在“不足为训”中指准则、典范，应结合整个成语理解，不能仅按现代常用义判断。","source":"原创仿编｜参考二一教育字音字形字义专项、教育在线词义题型","incomplete":false},{"id":62,"category":"成语字义","stem":"下列对“莫衷一是”中的“衷”解释正确的一项是（ ）。","options":[{"key":"A","text":"忠诚"},{"key":"B","text":"内心"},{"key":"C","text":"折中、决断"},{"key":"D","text":"衷情"}],"answer":"C","explanation":"“衷”在“莫衷一是”中指折中、决断，应结合整个成语理解，不能仅按现代常用义判断。","source":"原创仿编｜参考二一教育字音字形字义专项、教育在线词义题型","incomplete":false},{"id":63,"category":"成语字义","stem":"下列对“韬光养晦”中的“晦”解释正确的一项是（ ）。","options":[{"key":"A","text":"明亮"},{"key":"B","text":"隐藏、不显露"},{"key":"C","text":"月初"},{"key":"D","text":"清晨"}],"answer":"B","explanation":"“晦”在“韬光养晦”中指隐藏、不显露，应结合整个成语理解，不能仅按现代常用义判断。","source":"原创仿编｜参考二一教育字音字形字义专项、教育在线词义题型","incomplete":false},{"id":64,"category":"成语字义","stem":"下列对“望其项背”中的“项”解释正确的一项是（ ）。","options":[{"key":"A","text":"脖子的后部"},{"key":"B","text":"项目"},{"key":"C","text":"头顶"},{"key":"D","text":"肩头"}],"answer":"A","explanation":"“项”在“望其项背”中指脖子的后部，应结合整个成语理解，不能仅按现代常用义判断。","source":"原创仿编｜参考二一教育字音字形字义专项、教育在线词义题型","incomplete":false},{"id":65,"category":"成语字义","stem":"下列对“涣然冰释”中的“释”解释正确的一项是（ ）。","options":[{"key":"A","text":"消融、消除"},{"key":"B","text":"解释"},{"key":"C","text":"释放囚犯"},{"key":"D","text":"放下物品"}],"answer":"A","explanation":"“释”在“涣然冰释”中指消融、消除，应结合整个成语理解，不能仅按现代常用义判断。","source":"原创仿编｜参考二一教育字音字形字义专项、教育在线词义题型","incomplete":false},{"id":66,"category":"成语字义","stem":"下列对“明火执仗”中的“仗”解释正确的一项是（ ）。","options":[{"key":"A","text":"争执"},{"key":"B","text":"依靠"},{"key":"C","text":"仗义"},{"key":"D","text":"兵器"}],"answer":"D","explanation":"“仗”在“明火执仗”中指兵器，应结合整个成语理解，不能仅按现代常用义判断。","source":"原创仿编｜参考二一教育字音字形字义专项、教育在线词义题型","incomplete":false},{"id":67,"category":"成语字义","stem":"下列对“出类拔萃”中的“萃”解释正确的一项是（ ）。","options":[{"key":"A","text":"精华液"},{"key":"B","text":"花草"},{"key":"C","text":"聚集在一起的人或物"},{"key":"D","text":"憔悴"}],"answer":"C","explanation":"“萃”在“出类拔萃”中指聚集在一起的人或物，应结合整个成语理解，不能仅按现代常用义判断。","source":"原创仿编｜参考二一教育字音字形字义专项、教育在线词义题型","incomplete":false},{"id":68,"category":"成语字义","stem":"下列对“饮鸩止渴”中的“鸩”解释正确的一项是（ ）。","options":[{"key":"A","text":"酒杯"},{"key":"B","text":"传说中的毒鸟"},{"key":"C","text":"泉水"},{"key":"D","text":"药草"}],"answer":"B","explanation":"“鸩”在“饮鸩止渴”中指传说中的毒鸟，应结合整个成语理解，不能仅按现代常用义判断。","source":"原创仿编｜参考二一教育字音字形字义专项、教育在线词义题型","incomplete":false},{"id":69,"category":"成语字义","stem":"下列对“一傅众咻”中的“傅”解释正确的一项是（ ）。","options":[{"key":"A","text":"姓氏"},{"key":"B","text":"教导"},{"key":"C","text":"附着"},{"key":"D","text":"师傅本人"}],"answer":"B","explanation":"“傅”在“一傅众咻”中指教导，应结合整个成语理解，不能仅按现代常用义判断。","source":"原创仿编｜参考二一教育字音字形字义专项、教育在线词义题型","incomplete":false},{"id":70,"category":"成语字义","stem":"下列对“高屋建瓴”中的“瓴”解释正确的一项是（ ）。","options":[{"key":"A","text":"盛水的瓶子"},{"key":"B","text":"房梁"},{"key":"C","text":"屋瓦"},{"key":"D","text":"门窗"}],"answer":"A","explanation":"“瓴”在“高屋建瓴”中指盛水的瓶子，应结合整个成语理解，不能仅按现代常用义判断。","source":"原创仿编｜参考二一教育字音字形字义专项、教育在线词义题型","incomplete":false},{"id":71,"category":"成语字义","stem":"下列对“如火如荼”中的“荼”解释正确的一项是（ ）。","options":[{"key":"A","text":"野火"},{"key":"B","text":"茶叶"},{"key":"C","text":"苦药"},{"key":"D","text":"茅草的白花"}],"answer":"D","explanation":"“荼”在“如火如荼”中指茅草的白花，应结合整个成语理解，不能仅按现代常用义判断。","source":"原创仿编｜参考二一教育字音字形字义专项、教育在线词义题型","incomplete":false},{"id":72,"category":"成语字义","stem":"下列对“披沙拣金”中的“披”解释正确的一项是（ ）。","options":[{"key":"A","text":"披露"},{"key":"B","text":"披挂"},{"key":"C","text":"拨开"},{"key":"D","text":"披肩"}],"answer":"C","explanation":"“披”在“披沙拣金”中指拨开，应结合整个成语理解，不能仅按现代常用义判断。","source":"原创仿编｜参考二一教育字音字形字义专项、教育在线词义题型","incomplete":false},{"id":73,"category":"成语字义","stem":"下列对“含辛茹苦”中的“茹”解释正确的一项是（ ）。","options":[{"key":"A","text":"柔软"},{"key":"B","text":"蔬菜"},{"key":"C","text":"吃、忍受"},{"key":"D","text":"包裹"}],"answer":"C","explanation":"“茹”在“含辛茹苦”中指吃、忍受，应结合整个成语理解，不能仅按现代常用义判断。","source":"原创仿编｜参考二一教育字音字形字义专项、教育在线词义题型","incomplete":false},{"id":74,"category":"成语字义","stem":"下列对“箪食壶浆”中的“箪”解释正确的一项是（ ）。","options":[{"key":"A","text":"陶壶"},{"key":"B","text":"盛饭的竹器"},{"key":"C","text":"木桶"},{"key":"D","text":"铁锅"}],"answer":"B","explanation":"“箪”在“箪食壶浆”中指盛饭的竹器，应结合整个成语理解，不能仅按现代常用义判断。","source":"原创仿编｜参考二一教育字音字形字义专项、教育在线词义题型","incomplete":false},{"id":75,"category":"成语字义","stem":"下列对“开门揖盗”中的“揖”解释正确的一项是（ ）。","options":[{"key":"A","text":"拱手行礼"},{"key":"B","text":"驱赶"},{"key":"C","text":"偷窃"},{"key":"D","text":"追击"}],"answer":"A","explanation":"“揖”在“开门揖盗”中指拱手行礼，应结合整个成语理解，不能仅按现代常用义判断。","source":"原创仿编｜参考二一教育字音字形字义专项、教育在线词义题型","incomplete":false},{"id":76,"category":"成语字义","stem":"下列对“并行不悖”中的“悖”解释正确的一项是（ ）。","options":[{"key":"A","text":"背负"},{"key":"B","text":"悔恨"},{"key":"C","text":"疲惫"},{"key":"D","text":"违背、冲突"}],"answer":"D","explanation":"“悖”在“并行不悖”中指违背、冲突，应结合整个成语理解，不能仅按现代常用义判断。","source":"原创仿编｜参考二一教育字音字形字义专项、教育在线词义题型","incomplete":false},{"id":77,"category":"错别字辨析","stem":"下列成语书写完全正确的一项是（ ）。","options":[{"key":"A","text":"按部就搬"},{"key":"B","text":"按步就班"},{"key":"C","text":"按部署班"},{"key":"D","text":"按部就班"}],"answer":"D","explanation":"正确写法为“按部就班”。部指门类、次序。","source":"原创仿编｜参考一苇轩字音字形题、二一教育字形专项","incomplete":false},{"id":78,"category":"错别字辨析","stem":"下列成语书写完全正确的一项是（ ）。","options":[{"key":"A","text":"惩前必后"},{"key":"B","text":"惩前毙后"},{"key":"C","text":"惩前毖后"},{"key":"D","text":"惩前闭后"}],"answer":"C","explanation":"正确写法为“惩前毖后”。毖指谨慎，吸取教训以防后患。","source":"原创仿编｜参考一苇轩字音字形题、二一教育字形专项","incomplete":false},{"id":79,"category":"错别字辨析","stem":"下列成语书写完全正确的一项是（ ）。","options":[{"key":"A","text":"病入膏盲"},{"key":"B","text":"病入膏肓"},{"key":"C","text":"病人膏肓"},{"key":"D","text":"病入高肓"}],"answer":"B","explanation":"正确写法为“病入膏肓”。膏肓是古代医学所指难以治疗的部位。","source":"原创仿编｜参考一苇轩字音字形题、二一教育字形专项","incomplete":false},{"id":80,"category":"错别字辨析","stem":"下列成语书写完全正确的一项是（ ）。","options":[{"key":"A","text":"再接再厉"},{"key":"B","text":"再接再励"},{"key":"C","text":"再接再历"},{"key":"D","text":"再接在厉"}],"answer":"A","explanation":"正确写法为“再接再厉”。厉通砺，原指磨快。","source":"原创仿编｜参考一苇轩字音字形题、二一教育字形专项","incomplete":false},{"id":81,"category":"错别字辨析","stem":"下列成语书写完全正确的一项是（ ）。","options":[{"key":"A","text":"一筹莫展"},{"key":"B","text":"一愁莫展"},{"key":"C","text":"一绸莫展"},{"key":"D","text":"一筹末展"}],"answer":"A","explanation":"正确写法为“一筹莫展”。筹指计策。","source":"原创仿编｜参考一苇轩字音字形题、二一教育字形专项","incomplete":false},{"id":82,"category":"错别字辨析","stem":"下列成语书写完全正确的一项是（ ）。","options":[{"key":"A","text":"墨守成归"},{"key":"B","text":"默守成规"},{"key":"C","text":"墨守陈规"},{"key":"D","text":"墨守成规"}],"answer":"D","explanation":"正确写法为“墨守成规”。墨守源于墨子守城；成规指现成规矩。","source":"原创仿编｜参考一苇轩字音字形题、二一教育字形专项","incomplete":false},{"id":83,"category":"错别字辨析","stem":"下列成语书写完全正确的一项是（ ）。","options":[{"key":"A","text":"不劲而走"},{"key":"B","text":"不径而走"},{"key":"C","text":"不胫而走"},{"key":"D","text":"不颈而走"}],"answer":"C","explanation":"正确写法为“不胫而走”。胫指小腿。","source":"原创仿编｜参考一苇轩字音字形题、二一教育字形专项","incomplete":false},{"id":84,"category":"错别字辨析","stem":"下列成语书写完全正确的一项是（ ）。","options":[{"key":"A","text":"迫不急待"},{"key":"B","text":"迫不及待"},{"key":"C","text":"迫不及代"},{"key":"D","text":"迫不及带"}],"answer":"B","explanation":"正确写法为“迫不及待”。及指来得及。","source":"原创仿编｜参考一苇轩字音字形题、二一教育字形专项","incomplete":false},{"id":85,"category":"错别字辨析","stem":"下列成语书写完全正确的一项是（ ）。","options":[{"key":"A","text":"谈笑风声"},{"key":"B","text":"谈笑风生"},{"key":"C","text":"谈笑丰生"},{"key":"D","text":"谭笑风生"}],"answer":"B","explanation":"正确写法为“谈笑风生”。风生形容谈话兴致高。","source":"原创仿编｜参考一苇轩字音字形题、二一教育字形专项","incomplete":false},{"id":86,"category":"错别字辨析","stem":"下列成语书写完全正确的一项是（ ）。","options":[{"key":"A","text":"相形见绌"},{"key":"B","text":"相形见拙"},{"key":"C","text":"相形见茁"},{"key":"D","text":"相型见绌"}],"answer":"A","explanation":"正确写法为“相形见绌”。绌指不足。","source":"原创仿编｜参考一苇轩字音字形题、二一教育字形专项","incomplete":false},{"id":87,"category":"错别字辨析","stem":"下列成语书写完全正确的一项是（ ）。","options":[{"key":"A","text":"川留不息"},{"key":"B","text":"穿流不息"},{"key":"C","text":"川流不熄"},{"key":"D","text":"川流不息"}],"answer":"D","explanation":"正确写法为“川流不息”。川指河流，息指停止。","source":"原创仿编｜参考一苇轩字音字形题、二一教育字形专项","incomplete":false},{"id":88,"category":"错别字辨析","stem":"下列成语书写完全正确的一项是（ ）。","options":[{"key":"A","text":"甘拜下锋"},{"key":"B","text":"甘败下风"},{"key":"C","text":"甘拜下风"},{"key":"D","text":"甘败下锋"}],"answer":"C","explanation":"正确写法为“甘拜下风”。拜指表示敬意、佩服。","source":"原创仿编｜参考一苇轩字音字形题、二一教育字形专项","incomplete":false},{"id":89,"category":"错别字辨析","stem":"下列成语书写完全正确的一项是（ ）。","options":[{"key":"A","text":"快炙人口"},{"key":"B","text":"脍灸人口"},{"key":"C","text":"脍炙人口"},{"key":"D","text":"脍炽人口"}],"answer":"C","explanation":"正确写法为“脍炙人口”。脍是细切的肉，炙是烤肉。","source":"原创仿编｜参考一苇轩字音字形题、二一教育字形专项","incomplete":false},{"id":90,"category":"错别字辨析","stem":"下列成语书写完全正确的一项是（ ）。","options":[{"key":"A","text":"美伦美奂"},{"key":"B","text":"美轮美奂"},{"key":"C","text":"美轮美换"},{"key":"D","text":"美仑美焕"}],"answer":"B","explanation":"正确写法为“美轮美奂”。轮指高大，奂指众多、盛大。","source":"原创仿编｜参考一苇轩字音字形题、二一教育字形专项","incomplete":false},{"id":91,"category":"错别字辨析","stem":"下列成语书写完全正确的一项是（ ）。","options":[{"key":"A","text":"声名狼藉"},{"key":"B","text":"声名狼籍"},{"key":"C","text":"声名朗藉"},{"key":"D","text":"声名狼借"}],"answer":"A","explanation":"正确写法为“声名狼藉”。狼藉形容杂乱不堪。","source":"原创仿编｜参考一苇轩字音字形题、二一教育字形专项","incomplete":false},{"id":92,"category":"错别字辨析","stem":"下列成语书写完全正确的一项是（ ）。","options":[{"key":"A","text":"恪进职守"},{"key":"B","text":"格尽职守"},{"key":"C","text":"恪尽执守"},{"key":"D","text":"恪尽职守"}],"answer":"D","explanation":"正确写法为“恪尽职守”。恪指谨慎恭敬。","source":"原创仿编｜参考一苇轩字音字形题、二一教育字形专项","incomplete":false},{"id":93,"category":"错别字辨析","stem":"下列成语书写完全正确的一项是（ ）。","options":[{"key":"A","text":"销生匿迹"},{"key":"B","text":"消声匿迹"},{"key":"C","text":"销声匿名"},{"key":"D","text":"销声匿迹"}],"answer":"D","explanation":"正确写法为“销声匿迹”。销指消失，匿指隐藏。","source":"原创仿编｜参考一苇轩字音字形题、二一教育字形专项","incomplete":false},{"id":94,"category":"错别字辨析","stem":"下列成语书写完全正确的一项是（ ）。","options":[{"key":"A","text":"针砭时敝"},{"key":"B","text":"针贬时弊"},{"key":"C","text":"针砭时弊"},{"key":"D","text":"针贬时蔽"}],"answer":"C","explanation":"正确写法为“针砭时弊”。砭本指石针，引申为指出错误。","source":"原创仿编｜参考一苇轩字音字形题、二一教育字形专项","incomplete":false},{"id":95,"category":"错别字辨析","stem":"下列成语书写完全正确的一项是（ ）。","options":[{"key":"A","text":"震聋发聩"},{"key":"B","text":"振聋发聩"},{"key":"C","text":"振聋发馈"},{"key":"D","text":"振聋发溃"}],"answer":"B","explanation":"正确写法为“振聋发聩”。聩指耳聋。","source":"原创仿编｜参考一苇轩字音字形题、二一教育字形专项","incomplete":false},{"id":96,"category":"错别字辨析","stem":"下列成语书写完全正确的一项是（ ）。","options":[{"key":"A","text":"趋之若鹜"},{"key":"B","text":"趋之若骛"},{"key":"C","text":"驱之若鹜"},{"key":"D","text":"趋之若务"}],"answer":"A","explanation":"正确写法为“趋之若鹜”。鹜指鸭子。","source":"原创仿编｜参考一苇轩字音字形题、二一教育字形专项","incomplete":false},{"id":97,"category":"错别字辨析","stem":"下列成语书写完全正确的一项是（ ）。","options":[{"key":"A","text":"好高骛远"},{"key":"B","text":"好高鹜远"},{"key":"C","text":"好高务远"},{"key":"D","text":"好高骛园"}],"answer":"A","explanation":"正确写法为“好高骛远”。骛指追求。","source":"原创仿编｜参考一苇轩字音字形题、二一教育字形专项","incomplete":false},{"id":98,"category":"错别字辨析","stem":"下列成语书写完全正确的一项是（ ）。","options":[{"key":"A","text":"草官人命"},{"key":"B","text":"草管人命"},{"key":"C","text":"草菅人名"},{"key":"D","text":"草菅人命"}],"answer":"D","explanation":"正确写法为“草菅人命”。菅是一种草。","source":"原创仿编｜参考一苇轩字音字形题、二一教育字形专项","incomplete":false},{"id":99,"category":"错别字辨析","stem":"下列成语书写完全正确的一项是（ ）。","options":[{"key":"A","text":"陈词乱调"},{"key":"B","text":"陈词烂调"},{"key":"C","text":"陈词滥调"},{"key":"D","text":"陈辞烂调"}],"answer":"C","explanation":"正确写法为“陈词滥调”。滥指不加选择、过度。","source":"原创仿编｜参考一苇轩字音字形题、二一教育字形专项","incomplete":false},{"id":100,"category":"错别字辨析","stem":"下列成语书写完全正确的一项是（ ）。","options":[{"key":"A","text":"惮精竭虑"},{"key":"B","text":"殚精竭虑"},{"key":"C","text":"殚精揭虑"},{"key":"D","text":"弹精竭虑"}],"answer":"B","explanation":"正确写法为“殚精竭虑”。殚指竭尽。","source":"原创仿编｜参考一苇轩字音字形题、二一教育字形专项","incomplete":false},{"id":101,"category":"错别字辨析","stem":"下列成语书写完全正确的一项是（ ）。","options":[{"key":"A","text":"众口烁金"},{"key":"B","text":"众口铄金"},{"key":"C","text":"众口硕金"},{"key":"D","text":"众口砾金"}],"answer":"B","explanation":"正确写法为“众口铄金”。铄指熔化金属。","source":"原创仿编｜参考一苇轩字音字形题、二一教育字形专项","incomplete":false},{"id":102,"category":"错别字辨析","stem":"下列成语书写完全正确的一项是（ ）。","options":[{"key":"A","text":"罄竹难书"},{"key":"B","text":"磬竹难书"},{"key":"C","text":"馨竹难书"},{"key":"D","text":"罄竹难抒"}],"answer":"A","explanation":"正确写法为“罄竹难书”。罄指用尽。","source":"原创仿编｜参考一苇轩字音字形题、二一教育字形专项","incomplete":false},{"id":103,"category":"错别字辨析","stem":"下列成语书写完全正确的一项是（ ）。","options":[{"key":"A","text":"切而不舍"},{"key":"B","text":"契而不舍"},{"key":"C","text":"锲而不赦"},{"key":"D","text":"锲而不舍"}],"answer":"D","explanation":"正确写法为“锲而不舍”。锲指雕刻。","source":"原创仿编｜参考一苇轩字音字形题、二一教育字形专项","incomplete":false},{"id":104,"category":"错别字辨析","stem":"下列成语书写完全正确的一项是（ ）。","options":[{"key":"A","text":"桀骜不训"},{"key":"B","text":"桀傲不驯"},{"key":"C","text":"桀骜不驯"},{"key":"D","text":"杰骜不驯"}],"answer":"C","explanation":"正确写法为“桀骜不驯”。骜指不驯顺。","source":"原创仿编｜参考一苇轩字音字形题、二一教育字形专项","incomplete":false},{"id":105,"category":"错别字辨析","stem":"下列成语书写完全正确的一项是（ ）。","options":[{"key":"A","text":"鞭辟入理"},{"key":"B","text":"鞭僻入里"},{"key":"C","text":"鞭辟入里"},{"key":"D","text":"鞭劈入里"}],"answer":"C","explanation":"正确写法为“鞭辟入里”。辟为此成语固定字形，意为分析透彻。","source":"原创仿编｜参考一苇轩字音字形题、二一教育字形专项","incomplete":false},{"id":106,"category":"错别字辨析","stem":"下列成语书写完全正确的一项是（ ）。","options":[{"key":"A","text":"世外桃园"},{"key":"B","text":"世外桃源"},{"key":"C","text":"室外桃源"},{"key":"D","text":"世外陶源"}],"answer":"B","explanation":"正确写法为“世外桃源”。源指水流发源处，典出《桃花源记》。","source":"原创仿编｜参考一苇轩字音字形题、二一教育字形专项","incomplete":false},{"id":107,"category":"错别字辨析","stem":"下列成语书写完全正确的一项是（ ）。","options":[{"key":"A","text":"戛然而止"},{"key":"B","text":"嘎然而止"},{"key":"C","text":"戛然而只"},{"key":"D","text":"戛然尔止"}],"answer":"A","explanation":"正确写法为“戛然而止”。戛然是突然停止的样子。","source":"原创仿编｜参考一苇轩字音字形题、二一教育字形专项","incomplete":false},{"id":108,"category":"错别字辨析","stem":"下列成语书写完全正确的一项是（ ）。","options":[{"key":"A","text":"廷而走险"},{"key":"B","text":"挺而走险"},{"key":"C","text":"铤而走检"},{"key":"D","text":"铤而走险"}],"answer":"D","explanation":"正确写法为“铤而走险”。铤指疾走。","source":"原创仿编｜参考一苇轩字音字形题、二一教育字形专项","incomplete":false},{"id":109,"category":"错别字辨析","stem":"下列成语书写完全正确的一项是（ ）。","options":[{"key":"A","text":"沧海一束"},{"key":"B","text":"苍海一粟"},{"key":"C","text":"沧海一栗"},{"key":"D","text":"沧海一粟"}],"answer":"D","explanation":"正确写法为“沧海一粟”。粟指谷粒。","source":"原创仿编｜参考一苇轩字音字形题、二一教育字形专项","incomplete":false},{"id":110,"category":"错别字辨析","stem":"下列成语书写完全正确的一项是（ ）。","options":[{"key":"A","text":"沽名钩誉"},{"key":"B","text":"估名钓誉"},{"key":"C","text":"沽名钓誉"},{"key":"D","text":"沽名钓喻"}],"answer":"C","explanation":"正确写法为“沽名钓誉”。沽指谋取。","source":"原创仿编｜参考一苇轩字音字形题、二一教育字形专项","incomplete":false},{"id":111,"category":"错别字辨析","stem":"下列成语书写完全正确的一项是（ ）。","options":[{"key":"A","text":"励兵秣马"},{"key":"B","text":"厉兵秣马"},{"key":"C","text":"厉兵抹马"},{"key":"D","text":"历兵秣马"}],"answer":"B","explanation":"正确写法为“厉兵秣马”。厉指磨利兵器，秣指喂马。","source":"原创仿编｜参考一苇轩字音字形题、二一教育字形专项","incomplete":false},{"id":112,"category":"错别字辨析","stem":"下列成语书写完全正确的一项是（ ）。","options":[{"key":"A","text":"礼尚往来"},{"key":"B","text":"礼上往来"},{"key":"C","text":"礼尚网来"},{"key":"D","text":"理尚往来"}],"answer":"A","explanation":"正确写法为“礼尚往来”。尚指崇尚、重视。","source":"原创仿编｜参考一苇轩字音字形题、二一教育字形专项","incomplete":false},{"id":113,"category":"成语运用","stem":"面对批评，他不但没有辩解，反而认真反思，表现出____的态度。","options":[{"key":"A","text":"闻过则喜"},{"key":"B","text":"讳疾忌医"},{"key":"C","text":"刚愎自用"},{"key":"D","text":"文过饰非"}],"answer":"A","explanation":"闻过则喜指听到批评便高兴，其余均有拒绝承认错误之意。","source":"原创仿编｜参考华图逻辑填空、一苇轩词语题型","incomplete":false},{"id":114,"category":"成语运用","stem":"这项工作需要长期积累，绝不可能____。","options":[{"key":"A","text":"循序渐进"},{"key":"B","text":"水滴石穿"},{"key":"C","text":"持之以恒"},{"key":"D","text":"一蹴而就"}],"answer":"D","explanation":"一蹴而就指一下子就成功，与长期积累相对。","source":"原创仿编｜参考华图逻辑填空、一苇轩词语题型","incomplete":false},{"id":115,"category":"成语运用","stem":"这位专家的分析深入透彻，真可谓____。","options":[{"key":"A","text":"不着边际"},{"key":"B","text":"隔靴搔痒"},{"key":"C","text":"鞭辟入里"},{"key":"D","text":"浅尝辄止"}],"answer":"C","explanation":"鞭辟入里形容分析透彻，切中要害。","source":"原创仿编｜参考华图逻辑填空、一苇轩词语题型","incomplete":false},{"id":116,"category":"成语运用","stem":"他没有根据事实判断，只听传言便下结论，实在是____。","options":[{"key":"A","text":"实事求是"},{"key":"B","text":"捕风捉影"},{"key":"C","text":"有理有据"},{"key":"D","text":"言之凿凿"}],"answer":"B","explanation":"捕风捉影指凭空猜测，无事实根据。","source":"原创仿编｜参考华图逻辑填空、一苇轩词语题型","incomplete":false},{"id":117,"category":"成语运用","stem":"居民提出的许多小建议汇聚起来，最终形成了改进方案，体现了____的作用。","options":[{"key":"A","text":"独断专行"},{"key":"B","text":"集思广益"},{"key":"C","text":"闭门造车"},{"key":"D","text":"各行其是"}],"answer":"B","explanation":"集思广益指集中群众智慧，广泛吸收有益意见。","source":"原创仿编｜参考华图逻辑填空、一苇轩词语题型","incomplete":false},{"id":118,"category":"成语运用","stem":"这位同学基础扎实，面对新题能灵活运用所学知识，做到____。","options":[{"key":"A","text":"举一反三"},{"key":"B","text":"照本宣科"},{"key":"C","text":"囫囵吞枣"},{"key":"D","text":"生搬硬套"}],"answer":"A","explanation":"举一反三指从一件事类推知道其他事情。","source":"原创仿编｜参考华图逻辑填空、一苇轩词语题型","incomplete":false},{"id":119,"category":"成语运用","stem":"他的演讲空有华丽辞藻，却没有实际内容，难免给人____之感。","options":[{"key":"A","text":"朴实无华"},{"key":"B","text":"深入浅出"},{"key":"C","text":"言简意赅"},{"key":"D","text":"华而不实"}],"answer":"D","explanation":"华而不实指外表好看而内容空虚。","source":"原创仿编｜参考华图逻辑填空、一苇轩词语题型","incomplete":false},{"id":120,"category":"成语运用","stem":"两名选手实力接近，比赛结果难以预料，可以说是____。","options":[{"key":"A","text":"望尘莫及"},{"key":"B","text":"天壤之别"},{"key":"C","text":"不相上下"},{"key":"D","text":"一枝独秀"}],"answer":"C","explanation":"不相上下指水平差不多。","source":"原创仿编｜参考华图逻辑填空、一苇轩词语题型","incomplete":false},{"id":121,"category":"成语运用","stem":"面对复杂任务，负责人先制定整体方案，再分步骤实施，做事____。","options":[{"key":"A","text":"杂乱无章"},{"key":"B","text":"手忙脚乱"},{"key":"C","text":"有条不紊"},{"key":"D","text":"顾此失彼"}],"answer":"C","explanation":"有条不紊指有条理而不混乱。","source":"原创仿编｜参考华图逻辑填空、一苇轩词语题型","incomplete":false},{"id":122,"category":"成语运用","stem":"他把别人的研究成果当成自己的发表，属于____。","options":[{"key":"A","text":"博采众长"},{"key":"B","text":"剽窃成果"},{"key":"C","text":"推陈出新"},{"key":"D","text":"自出机杼"}],"answer":"B","explanation":"剽窃是盗用他人成果；其余强调学习或创新。","source":"原创仿编｜参考华图逻辑填空、一苇轩词语题型","incomplete":false},{"id":123,"category":"成语运用","stem":"一味模仿别人的方法，却不考虑自身实际，结果往往是____。","options":[{"key":"A","text":"东施效颦"},{"key":"B","text":"独辟蹊径"},{"key":"C","text":"因地制宜"},{"key":"D","text":"取长补短"}],"answer":"A","explanation":"东施效颦比喻盲目模仿，效果反而不好。","source":"原创仿编｜参考华图逻辑填空、一苇轩词语题型","incomplete":false},{"id":124,"category":"成语运用","stem":"一本真正优秀的作品，经得起时间检验，读起来往往____。","options":[{"key":"A","text":"不堪卒读"},{"key":"B","text":"索然无味"},{"key":"C","text":"味同嚼蜡"},{"key":"D","text":"耐人寻味"}],"answer":"D","explanation":"耐人寻味指含义深刻，值得反复体会。","source":"原创仿编｜参考华图逻辑填空、一苇轩词语题型","incomplete":false},{"id":125,"category":"关联词填空","stem":"____充分了解学生的学习困难，____能实施有针对性的指导。","options":[{"key":"A","text":"即使；也"},{"key":"B","text":"只要；才"},{"key":"C","text":"虽然；但是"},{"key":"D","text":"只有；才"}],"answer":"D","explanation":"只有……才表示必要条件。","source":"原创仿编｜参考华图逻辑填空、语文关联词专项","incomplete":false},{"id":126,"category":"关联词填空","stem":"____天气突然转冷，队员们____按计划完成了训练。","options":[{"key":"A","text":"不但；而且"},{"key":"B","text":"因为；所以"},{"key":"C","text":"虽然；但是"},{"key":"D","text":"只有；才"}],"answer":"C","explanation":"前后语义相反，是转折关系。","source":"原创仿编｜参考华图逻辑填空、语文关联词专项","incomplete":false},{"id":127,"category":"关联词填空","stem":"____没有扎实的事实依据，____不应轻易下结论。","options":[{"key":"A","text":"既然；却"},{"key":"B","text":"如果；就"},{"key":"C","text":"不但；还"},{"key":"D","text":"尽管；仍然"}],"answer":"B","explanation":"假设情况及其结果。","source":"原创仿编｜参考华图逻辑填空、语文关联词专项","incomplete":false},{"id":128,"category":"关联词填空","stem":"这项措施____降低了成本，____提高了工作效率。","options":[{"key":"A","text":"不但；而且"},{"key":"B","text":"即使；也"},{"key":"C","text":"虽然；却"},{"key":"D","text":"无论；都"}],"answer":"A","explanation":"两项积极效果递进。","source":"原创仿编｜参考华图逻辑填空、语文关联词专项","incomplete":false},{"id":129,"category":"关联词填空","stem":"____采用哪种学习方法，____要坚持独立思考。","options":[{"key":"A","text":"无论；都"},{"key":"B","text":"只有；都"},{"key":"C","text":"即使；才"},{"key":"D","text":"由于；就"}],"answer":"A","explanation":"无论……都表示不受条件限制。","source":"原创仿编｜参考华图逻辑填空、语文关联词专项","incomplete":false},{"id":130,"category":"关联词填空","stem":"____资料尚不齐全，____暂时无法作出最终判断。","options":[{"key":"A","text":"只要；才"},{"key":"B","text":"虽然；所以"},{"key":"C","text":"如果；却"},{"key":"D","text":"由于；因此"}],"answer":"D","explanation":"前句是原因，后句是结果。","source":"原创仿编｜参考华图逻辑填空、语文关联词专项","incomplete":false},{"id":131,"category":"关联词填空","stem":"____在困难面前退缩，____主动寻找解决问题的办法。","options":[{"key":"A","text":"既；又"},{"key":"B","text":"即使；也"},{"key":"C","text":"与其；不如"},{"key":"D","text":"因为；所以"}],"answer":"C","explanation":"与其……不如表示两者取舍。","source":"原创仿编｜参考华图逻辑填空、语文关联词专项","incomplete":false},{"id":132,"category":"关联词填空","stem":"____一次实验没有成功，我们____不能因此否定整个研究方向。","options":[{"key":"A","text":"只有；才"},{"key":"B","text":"即使；也"},{"key":"C","text":"不仅；而且"},{"key":"D","text":"因为；所以"}],"answer":"B","explanation":"即使……也表示假设让步。","source":"原创仿编｜参考华图逻辑填空、语文关联词专项","incomplete":false},{"id":133,"category":"关联词填空","stem":"他____熟悉理论知识，____拥有丰富的实践经验。","options":[{"key":"A","text":"宁可；也不"},{"key":"B","text":"既；又"},{"key":"C","text":"如果；那么"},{"key":"D","text":"尽管；却"}],"answer":"B","explanation":"并列两个优势。","source":"原创仿编｜参考华图逻辑填空、语文关联词专项","incomplete":false},{"id":134,"category":"关联词填空","stem":"____已经制定了明确目标，____应该认真付诸行动。","options":[{"key":"A","text":"既然；就"},{"key":"B","text":"即使；却"},{"key":"C","text":"不仅；但是"},{"key":"D","text":"无论；才"}],"answer":"A","explanation":"既然……就表示由已知事实推出结果。","source":"原创仿编｜参考华图逻辑填空、语文关联词专项","incomplete":false},{"id":135,"category":"关联词填空","stem":"这种材料____坚固，____重量较轻，适合制作便携设备。","options":[{"key":"A","text":"只有；才"},{"key":"B","text":"虽然；因此"},{"key":"C","text":"如果；但是"},{"key":"D","text":"不仅；而且"}],"answer":"D","explanation":"两种优点递进。","source":"原创仿编｜参考华图逻辑填空、语文关联词专项","incomplete":false},{"id":136,"category":"关联词填空","stem":"____反复核对，发现问题及时修改，____能最大限度减少错误。","options":[{"key":"A","text":"虽然；而且"},{"key":"B","text":"即使；才"},{"key":"C","text":"只有；才"},{"key":"D","text":"既然；却"}],"answer":"C","explanation":"核对与修改是减少错误的必要条件。","source":"原创仿编｜参考华图逻辑填空、语文关联词专项","incomplete":false},{"id":137,"category":"病句辨析","stem":"下列各句中，没有语病的一项是（ ）。","options":[{"key":"A","text":"我们要不断提高和培养业务水平。"},{"key":"B","text":"通过这次培训，使大家提高了业务能力。"},{"key":"C","text":"经过反复讨论，大家终于形成了统一意见。"},{"key":"D","text":"能否成功，关键在于付出努力。"}],"answer":"C","explanation":"“通过……使……”主语残缺；其余错误涉及搭配不当、两面对一面。","source":"原创仿编｜参考一苇轩病句题型","incomplete":false},{"id":138,"category":"病句辨析","stem":"下列各句中，没有语病的一项是（ ）。","options":[{"key":"A","text":"学校开展并制定了丰富多彩的课外活动。"},{"key":"B","text":"学校开展了丰富多彩的课外活动。"},{"key":"C","text":"学校开展了丰富多彩的课外活动的开展。"},{"key":"D","text":"学校开展了约三百名左右学生参加的活动。"}],"answer":"B","explanation":"错误项分别存在搭配不当、句式杂糅、约与左右重复。","source":"原创仿编｜参考一苇轩病句题型","incomplete":false},{"id":139,"category":"病句辨析","stem":"下列各句中，没有语病的一项是（ ）。","options":[{"key":"A","text":"我们应该认真听取并积极采纳合理建议。"},{"key":"B","text":"我们应该积极采纳并认真听取合理建议。"},{"key":"C","text":"我们应该认真听取并积极采纳合理的建议和意见的声音。"},{"key":"D","text":"我们应该对合理建议给予采纳和听取的内容。"}],"answer":"A","explanation":"正确句先听取后采纳，符合事理顺序。其余有语序或搭配问题。","source":"原创仿编｜参考一苇轩病句题型","incomplete":false},{"id":140,"category":"病句辨析","stem":"下列各句中，没有语病的一项是（ ）。","options":[{"key":"A","text":"这项措施的原因是由于为了减少资源浪费。"},{"key":"B","text":"这项措施有效地减少了资源浪费的发生率的降低。"},{"key":"C","text":"这项措施有效地减轻了资源浪费的数量。"},{"key":"D","text":"这项措施有效地减少了资源浪费。"}],"answer":"D","explanation":"其他选项存在赘余、动宾不搭配、句式杂糅。","source":"原创仿编｜参考一苇轩病句题型","incomplete":false},{"id":141,"category":"病句辨析","stem":"下列各句中，没有语病的一项是（ ）。","options":[{"key":"A","text":"同学们通过讨论，使同学们的知识有所提高。"},{"key":"B","text":"同学们认真阅读和讨论了这篇文章中的问题和文字的阅读。"},{"key":"C","text":"同学们阅读了这篇文章，使大家的讨论被进行。"},{"key":"D","text":"同学们认真阅读了这篇文章，并讨论了其中的问题。"}],"answer":"D","explanation":"正确句主语明确、动宾搭配恰当。","source":"原创仿编｜参考一苇轩病句题型","incomplete":false},{"id":142,"category":"病句辨析","stem":"下列各句中，没有语病的一项是（ ）。","options":[{"key":"A","text":"我们应当提高安全意识的程度和安全事故。"},{"key":"B","text":"我们应当增强安全意识，防止类似事故不再发生。"},{"key":"C","text":"我们应当增强安全意识，防止类似事故再次发生。"},{"key":"D","text":"我们应当增强安全意识和安全措施。"}],"answer":"C","explanation":"防止……不再发生否定不当；其他选项动宾搭配不当。","source":"原创仿编｜参考一苇轩病句题型","incomplete":false},{"id":143,"category":"病句辨析","stem":"下列各句中，没有语病的一项是（ ）。","options":[{"key":"A","text":"博物馆的收藏了许多具有历史价值的文物。"},{"key":"B","text":"博物馆收藏了许多具有历史价值的文物。"},{"key":"C","text":"博物馆收藏的文物的价值很有历史。"},{"key":"D","text":"博物馆收藏了许多价值很珍贵的珍贵文物。"}],"answer":"B","explanation":"正确句成分齐全；其余有结构残缺、搭配或赘余问题。","source":"原创仿编｜参考一苇轩病句题型","incomplete":false},{"id":144,"category":"病句辨析","stem":"下列各句中，没有语病的一项是（ ）。","options":[{"key":"A","text":"这次活动不仅丰富了学生的课余生活，还增强了他们的合作意识。"},{"key":"B","text":"这次活动不仅增强了他们的合作意识，但是丰富了学生课余生活。"},{"key":"C","text":"这次活动不仅丰富了学生课余生活，还提高了他们的合作意识的形成。"},{"key":"D","text":"这次活动不仅丰富了课余生活，而且使得增强了合作意识。"}],"answer":"A","explanation":"不仅……还搭配正确；其余关联词或句子成分不当。","source":"原创仿编｜参考一苇轩病句题型","incomplete":false},{"id":145,"category":"病句辨析","stem":"下列各句中，没有语病的一项是（ ）。","options":[{"key":"A","text":"他在老师的帮助下完成了学习任务。"},{"key":"B","text":"在老师的帮助下，使他完成了学习任务。"},{"key":"C","text":"他的任务完成是由于老师帮助的原因。"},{"key":"D","text":"他在老师的帮助下完成和改进了学习任务的进步。"}],"answer":"A","explanation":"正确句主语为他；其他句存在主语残缺、杂糅或搭配不当。","source":"原创仿编｜参考一苇轩病句题型","incomplete":false},{"id":146,"category":"病句辨析","stem":"下列各句中，没有语病的一项是（ ）。","options":[{"key":"A","text":"我们必须认真总结经验的原因是为了避免重蹈覆辙的缘故。"},{"key":"B","text":"我们必须认真总结和改进经验的错误。"},{"key":"C","text":"我们必须认真总结经验，避免不重蹈覆辙。"},{"key":"D","text":"我们必须认真总结经验，避免重蹈覆辙。"}],"answer":"D","explanation":"正确句动宾搭配正常；其他项搭配不当、否定不当或句式杂糅。","source":"原创仿编｜参考一苇轩病句题型","incomplete":false},{"id":147,"category":"病句辨析","stem":"下列各句中，没有语病的一项是（ ）。","options":[{"key":"A","text":"这本书的语言生动得非常十分。"},{"key":"B","text":"这本书的内容十分非常丰富。"},{"key":"C","text":"这本书的内容丰富，语言生动。"},{"key":"D","text":"这本书的内容和语言都很丰富的生动。"}],"answer":"C","explanation":"正确句两组主谓搭配正确，其他有重复或结构错误。","source":"原创仿编｜参考一苇轩病句题型","incomplete":false},{"id":148,"category":"病句辨析","stem":"下列各句中，没有语病的一项是（ ）。","options":[{"key":"A","text":"有关部门公布和回应了调查结果和公众的疑问的回答。"},{"key":"B","text":"有关部门公布了调查结果，并回应了公众的疑问。"},{"key":"C","text":"通过有关部门公布调查结果，使公众了解了事实。"},{"key":"D","text":"有关部门回应了公众疑问的回答。"}],"answer":"B","explanation":"正确句两组动宾结构清晰；其他句有搭配、主语或重复问题。","source":"原创仿编｜参考一苇轩病句题型","incomplete":false},{"id":149,"category":"字音辨析","stem":"“赈灾”中第一个字的正确读音是（ ）。","options":[{"key":"A","text":"zhèng"},{"key":"B","text":"zhèn"},{"key":"C","text":"zèn"},{"key":"D","text":"zhēn"}],"answer":"B","explanation":"规范读音为 zhèn。注意形声字的声旁不能完全决定读音。","source":"原创仿编｜参考一苇轩字音字形考点","incomplete":false},{"id":150,"category":"字音辨析","stem":"“恪守”中第一个字的正确读音是（ ）。","options":[{"key":"A","text":"kè"},{"key":"B","text":"gé"},{"key":"C","text":"kē"},{"key":"D","text":"hè"}],"answer":"A","explanation":"规范读音为 kè。注意形声字的声旁不能完全决定读音。","source":"原创仿编｜参考一苇轩字音字形考点","incomplete":false},{"id":151,"category":"字音辨析","stem":"“相形见绌”中“绌”字的正确读音是（ ）。","options":[{"key":"A","text":"zhuō"},{"key":"B","text":"zhuó"},{"key":"C","text":"chū"},{"key":"D","text":"chù"}],"answer":"D","explanation":"规范读音为 chù。注意形声字的声旁不能完全决定读音。","source":"原创仿编｜参考一苇轩字音字形考点","incomplete":false},{"id":152,"category":"字音辨析","stem":"“锲而不舍”中第一个字（锲）的正确读音是（ ）。","options":[{"key":"A","text":"qìe"},{"key":"B","text":"qì"},{"key":"C","text":"qiè"},{"key":"D","text":"qiē"}],"answer":"C","explanation":"规范读音为 qiè。注意形声字的声旁不能完全决定读音。","source":"原创仿编｜参考一苇轩字音字形考点","incomplete":false},{"id":153,"category":"字音辨析","stem":"“怙恶不悛（悛）”中括号内的字的正确读音是（ ）。","options":[{"key":"A","text":"suān"},{"key":"B","text":"jùn"},{"key":"C","text":"quān"},{"key":"D","text":"quán"}],"answer":"C","explanation":"规范读音为 quān。注意形声字的声旁不能完全决定读音。","source":"原创仿编｜参考一苇轩字音字形考点","incomplete":false},{"id":154,"category":"字音辨析","stem":"“暴殄天物（殄）”中括号内的字的正确读音是（ ）。","options":[{"key":"A","text":"zhēn"},{"key":"B","text":"tiǎn"},{"key":"C","text":"tiān"},{"key":"D","text":"zhěn"}],"answer":"B","explanation":"规范读音为 tiǎn。注意形声字的声旁不能完全决定读音。","source":"原创仿编｜参考一苇轩字音字形考点","incomplete":false},{"id":155,"category":"字音辨析","stem":"“刚愎自用（愎）”中括号内的字的正确读音是（ ）。","options":[{"key":"A","text":"bì"},{"key":"B","text":"fù"},{"key":"C","text":"bǐ"},{"key":"D","text":"fū"}],"answer":"A","explanation":"规范读音为 bì。注意形声字的声旁不能完全决定读音。","source":"原创仿编｜参考一苇轩字音字形考点","incomplete":false},{"id":156,"category":"字音辨析","stem":"“自怨自艾（艾）”中括号内的字的正确读音是（ ）。","options":[{"key":"A","text":"yǐ"},{"key":"B","text":"ài"},{"key":"C","text":"yī"},{"key":"D","text":"yì"}],"answer":"D","explanation":"规范读音为 yì。注意形声字的声旁不能完全决定读音。","source":"原创仿编｜参考一苇轩字音字形考点","incomplete":false},{"id":157,"category":"字音辨析","stem":"“饮鸩止渴（鸩）”中括号内的字的正确读音是（ ）。","options":[{"key":"A","text":"zhěn"},{"key":"B","text":"jiū"},{"key":"C","text":"zhēn"},{"key":"D","text":"zhèn"}],"answer":"D","explanation":"规范读音为 zhèn。注意形声字的声旁不能完全决定读音。","source":"原创仿编｜参考一苇轩字音字形考点","incomplete":false},{"id":158,"category":"字音辨析","stem":"“踌躇（躇）”中括号内的字的正确读音是（ ）。","options":[{"key":"A","text":"chǔ"},{"key":"B","text":"zhù"},{"key":"C","text":"chú"},{"key":"D","text":"chū"}],"answer":"C","explanation":"规范读音为 chú。注意形声字的声旁不能完全决定读音。","source":"原创仿编｜参考一苇轩字音字形考点","incomplete":false},{"id":159,"category":"字音辨析","stem":"“缄默（缄）”中括号内的字的正确读音是（ ）。","options":[{"key":"A","text":"xián"},{"key":"B","text":"jiān"},{"key":"C","text":"jiǎn"},{"key":"D","text":"jiānɡ"}],"answer":"B","explanation":"规范读音为 jiān。注意形声字的声旁不能完全决定读音。","source":"原创仿编｜参考一苇轩字音字形考点","incomplete":false},{"id":160,"category":"字音辨析","stem":"“剽悍（剽）”中括号内的字的正确读音是（ ）。","options":[{"key":"A","text":"piāo"},{"key":"B","text":"piào"},{"key":"C","text":"biāo"},{"key":"D","text":"piǎo"}],"answer":"A","explanation":"规范读音为 piāo。注意形声字的声旁不能完全决定读音。","source":"原创仿编｜参考一苇轩字音字形考点","incomplete":false},{"id":161,"category":"字音辨析","stem":"“倔强（倔）”中括号内的字的正确读音是（ ）。","options":[{"key":"A","text":"jué"},{"key":"B","text":"juè"},{"key":"C","text":"qū"},{"key":"D","text":"juē"}],"answer":"A","explanation":"规范读音为 jué。注意形声字的声旁不能完全决定读音。","source":"原创仿编｜参考一苇轩字音字形考点","incomplete":false},{"id":162,"category":"字音辨析","stem":"“莘莘学子（莘）”中括号内的字的正确读音是（ ）。","options":[{"key":"A","text":"shén"},{"key":"B","text":"xīn"},{"key":"C","text":"shěn"},{"key":"D","text":"shēn"}],"answer":"D","explanation":"规范读音为 shēn。注意形声字的声旁不能完全决定读音。","source":"原创仿编｜参考一苇轩字音字形考点","incomplete":false},{"id":163,"category":"字音辨析","stem":"“鳞次栉比（栉）”中括号内的字的正确读音是（ ）。","options":[{"key":"A","text":"zhǐ"},{"key":"B","text":"jié"},{"key":"C","text":"zhì"},{"key":"D","text":"jiè"}],"answer":"C","explanation":"规范读音为 zhì。注意形声字的声旁不能完全决定读音。","source":"原创仿编｜参考一苇轩字音字形考点","incomplete":false},{"id":164,"category":"字音辨析","stem":"“病入膏肓（肓）”中括号内的字的正确读音是（ ）。","options":[{"key":"A","text":"máng"},{"key":"B","text":"huāng"},{"key":"C","text":"huáng"},{"key":"D","text":"huǎng"}],"answer":"B","explanation":"规范读音为 huāng。注意形声字的声旁不能完全决定读音。","source":"原创仿编｜参考一苇轩字音字形考点","incomplete":false}];
+const STORE_KEY = "chinese_special_20261201_v1";
+const SUPABASE_URL = "https://awvmsvxzsphxfzluunwh.supabase.co";
+const SUPABASE_KEY = "sb_publishable_dYerJoJGAsbb-k0zvbLQSA__2kPW0HH";
+
+const defaults = {
+  answers:{}, favorites:{}, wrongBook:{}, order:[], index:0, mode:"all", category:"ALL",
+  elapsed:0, timerRunning:true, lastTick:Date.now(), lastSaved:null, syncCode:""
+};
+let state = {...defaults};
+try{
+  const saved = JSON.parse(localStorage.getItem(STORE_KEY)||"null");
+  if(saved) state = {...defaults,...saved};
+}catch(e){}
+if(!Array.isArray(state.order) || state.order.length!==QUESTIONS.length) state.order=QUESTIONS.map(q=>q.id);
+
+const $=s=>document.querySelector(s);
+const quiz=$("#quiz"), mode=$("#mode"), category=$("#category"), palette=$("#palette");
+const cats=[...new Set(QUESTIONS.map(q=>q.category))].sort((a,b)=>a.localeCompare(b,"zh-CN"));
+category.innerHTML='<option value="ALL">全部题型</option>'+cats.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join("");
+mode.value=state.mode||"all"; category.value=state.category||"ALL";
+
+function esc(s){return String(s??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]))}
+let cloudTimer=null;
+function cloudHeaders(){return {"apikey":SUPABASE_KEY,"Authorization":"Bearer "+SUPABASE_KEY,"Content-Type":"application/json"}}
+function cleanSyncCode(v){return String(v||"").trim()}
+async function pushCloud(){
+  const code=cleanSyncCode(state.syncCode); if(code.length<8)return;
+  const payload={...state,lastTick:Date.now()};
+  try{
+    const r=await fetch(SUPABASE_URL+"/rest/v1/quiz_sync?on_conflict=sync_code",{method:"POST",headers:{...cloudHeaders(),"Prefer":"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({sync_code:"chinese-special-v1:"+code,state:payload,updated_at:new Date().toISOString()})});
+    if(!r.ok) throw new Error(await r.text());
+    const st=$("#syncStatus"); if(st) st.textContent="☁️ 已同步到云端 · "+new Date().toLocaleTimeString("zh-CN",{hour:"2-digit",minute:"2-digit"});
+  }catch(e){const st=$("#syncStatus");if(st)st.textContent="云同步暂时失败，本机进度仍已保存";}
+}
+function queueCloud(){clearTimeout(cloudTimer);cloudTimer=setTimeout(pushCloud,450)}
+async function pullCloud(show=true){
+  const code=cleanSyncCode(state.syncCode); if(code.length<8){if(show)toast("同步码至少需要8位");return false}
+  try{
+    const r=await fetch(SUPABASE_URL+"/rest/v1/quiz_sync?sync_code=eq."+encodeURIComponent("chinese-special-v1:"+code)+"&select=state,updated_at",{headers:cloudHeaders()});
+    if(!r.ok) throw new Error(await r.text());
+    const rows=await r.json();
+    if(rows.length){
+      const localCode=code; state={...defaults,...rows[0].state,syncCode:localCode,lastTick:Date.now()};
+      if(!Array.isArray(state.order)||state.order.length!==QUESTIONS.length)state.order=QUESTIONS.map(q=>q.id);
+      localStorage.setItem(STORE_KEY,JSON.stringify(state)); mode.value=state.mode||"all";category.value=state.category||"ALL";
+      if(show)toast("已从云端恢复进度"); return true;
+    }
+    await pushCloud(); if(show)toast("已创建云端进度"); return false;
+  }catch(e){if(show)toast("云同步失败，请稍后再试");return false}
+}
+function save(){
+  state.lastSaved=new Date().toISOString();
+  localStorage.setItem(STORE_KEY,JSON.stringify(state));
+  updateStats(); queueCloud();
+}
+function toast(msg){
+  const t=$("#toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),1500)
+}
+function effectiveElapsed(){
+  if(state.timerRunning) return state.elapsed + Math.max(0,Math.floor((Date.now()-state.lastTick)/1000));
+  return state.elapsed;
+}
+function syncTimer(){
+  if(state.timerRunning){
+    const now=Date.now();
+    state.elapsed += Math.max(0,Math.floor((now-state.lastTick)/1000));
+    state.lastTick=now;
+  }
+}
+function fmt(sec){
+  sec=Math.max(0,sec|0);const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s=sec%60;
+  return [h,m,s].map(x=>String(x).padStart(2,"0")).join(":")
+}
+setInterval(()=>{$("#timer").textContent=fmt(effectiveElapsed())},500);
+window.addEventListener("beforeunload",()=>{syncTimer();save()});
+document.addEventListener("visibilitychange",()=>{if(document.hidden){syncTimer();save()}else if(state.timerRunning){state.lastTick=Date.now()}});
+
+let holdId=null;
+function filtered(){
+  const ids=state.order;
+  return ids.map(id=>QUESTIONS[id-1]).filter(q=>{
+    if(state.category!=="ALL" && q.category!==state.category) return false;
+    const a=state.answers[q.id];
+    if(state.mode==="unanswered" && a && q.id!==holdId) return false;
+    if(state.mode==="wrong" && !state.wrongBook?.[q.id] && q.id!==holdId) return false;
+    if(state.mode==="favorite" && !state.favorites[q.id]) return false;
+    if(state.mode==="incomplete" && !q.incomplete) return false;
+    return true;
+  });
+}
+function ensureIndex(list){
+  if(list.length===0){state.index=0;return}
+  state.index=Math.max(0,Math.min(state.index,list.length-1));
+}
+function updateStats(){
+  const vals=Object.values(state.answers), done=vals.length, correct=vals.filter(x=>x.correct).length;
+  $("#statDone").textContent=done;
+  $("#statWrong").textContent=Object.keys(state.wrongBook||{}).filter(k=>state.wrongBook[k]).length;
+  $("#statFav").textContent=Object.keys(state.favorites).filter(k=>state.favorites[k]).length;
+  $("#statAcc").textContent=done?Math.round(correct/done*100)+"%":"—";
+  const l=filtered(); ensureIndex(l);
+  $("#progressText").textContent=l.length?(state.index+1)+" / "+l.length:"0 / 0";
+  $("#progressbar").style.width=(l.length?((state.index+1)/l.length*100):0)+"%";
+  $("#saveTime").textContent=state.lastSaved?"已保存 "+new Date(state.lastSaved).toLocaleTimeString("zh-CN",{hour:"2-digit",minute:"2-digit"}):"尚未作答";
+}
+function renderPalette(list){
+  const current=list[state.index]?.id;
+  palette.innerHTML=list.map((q,i)=>{
+    const a=state.answers[q.id];
+    const cls=["pal",a?"done":"",state.wrongBook?.[q.id]?"wrong":"",q.id===current?"current":""].filter(Boolean).join(" ");
+    return `<button class="${cls}" data-i="${i}" title="第${q.id}题">${q.id}</button>`
+  }).join("");
+  palette.querySelectorAll("button").forEach(b=>b.onclick=()=>{const target=list[+b.dataset.i].id;holdId=null;state.index=Math.max(0,filtered().findIndex(x=>x.id===target));save();render()});
+}
+function render(){
+  const list=filtered();ensureIndex(list);updateStats();renderPalette(list);
+  if(!list.length){
+    quiz.innerHTML=`<div class="empty"><div><div style="font-size:44px">🍃</div><h3>这个筛选条件下暂时没有题目</h3><p>可以切换“练习模式”或“题型筛选”。</p></div></div>`;
+    return;
+  }
+  const q=list[state.index], rec=state.answers[q.id], fav=!!state.favorites[q.id];
+  const optionHtml=q.options.map(o=>{
+    let cls="option";
+    if(rec?.choice===o.key) cls+=" selected";
+    if(rec){
+      if(o.key===q.answer) cls+=" correct";
+      else if(rec.choice===o.key && !rec.correct) cls+=" wrong";
+    }
+    return `<label class="${cls}" data-key="${o.key}">
+      <input type="radio" name="ans" value="${o.key}" ${rec?.choice===o.key?"checked":""}>
+      <span class="key">${o.key}</span><span>${esc(o.text)}</span>
+    </label>`
+  }).join("");
+  quiz.innerHTML=`
+    <div class="qtop">
+      <div class="badges">
+        <span class="badge">${esc(q.category)}</span>
+        ${q.incomplete?'<span class="badge warn">原题信息不完整</span>':""}
+      </div>
+      <div class="qnum">题库第 ${q.id} 题 · 当前 ${state.index+1}/${list.length}</div>
+    </div>
+    <div class="stem">${esc(q.stem)}</div>
+    <div class="options">${optionHtml}</div>
+    ${rec?`<div class="explain">
+      <div><strong>${rec.correct?"✓ 回答正确":"✗ 回答错误"}</strong>　你的答案：${esc(rec.choice)}　正确答案：${esc(q.answer)}</div>
+      <div style="margin-top:8px">${esc(q.explanation)}</div>
+      <details class="source"><summary>查看题目来源</summary><div style="margin-top:6px">${esc(q.source)}</div></details>
+    </div>`:""}
+    <div class="nav">
+      <button id="prevBtn" class="secondary">← 上一题</button>
+      <button id="favBtn" class="secondary">${fav?"★ 已收藏":"☆ 收藏"}</button>
+      <button id="clearOne" class="secondary">${rec?"重做本题":"跳过"}</button>
+      <span class="spacer"></span>
+      <button id="nextBtn" class="primary">${state.index===list.length-1?"到最后了":"下一题 →"}</button>
+    </div>
+    <div class="saveNote">快捷键：<span class="kbd">1-4</span> 选 A-D　<span class="kbd">←</span><span class="kbd">→</span> 切题　<span class="kbd">空格/F</span> 收藏</div>
+  `;
+  quiz.querySelectorAll(".option").forEach(el=>el.onclick=()=>{
+    if(state.answers[q.id]) return;
+    const choice=el.dataset.key;
+    const correct=choice===q.answer;
+    holdId=q.id;state.answers[q.id]={choice,correct,at:new Date().toISOString()};
+    if(!correct) state.wrongBook[q.id]=true;
+    else if(state.mode==="wrong") delete state.wrongBook[q.id];
+    save();render();
+  });
+  $("#prevBtn").onclick=()=>move(-1);
+  $("#nextBtn").onclick=()=>move(1);
+  $("#favBtn").onclick=()=>{state.favorites[q.id]=!fav;save();render()};
+  $("#clearOne").onclick=()=>{
+    if(rec){delete state.answers[q.id];save();render()}
+    else move(1);
+  };
+}
+function move(d){
+  const l=filtered(); if(!l.length)return;
+  const current=l[state.index]?.id; const old=state.index; holdId=null;const next=filtered();const still=next.some(x=>x.id===current);state.index=Math.max(0,Math.min(next.length-1,old+(still?d:(d>0?0:-1))));save();render();
+}
+mode.onchange=()=>{
+  holdId=null;state.mode=mode.value;state.index=0;
+  if(state.mode==="wrong"){Object.keys(state.wrongBook||{}).forEach(id=>delete state.answers[id]);}
+  save();render()
+};
+category.onchange=()=>{holdId=null;state.category=category.value;state.index=0;save();render()};
+$("#shuffleBtn").onclick=()=>{
+  const a=QUESTIONS.map(q=>q.id);
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
+  state.order=a;state.index=0;save();render();toast("已随机打乱")
+};
+$("#resetOrderBtn").onclick=()=>{state.order=QUESTIONS.map(q=>q.id);state.index=0;save();render();toast("已恢复顺序")};
+
+$("#timerToggle").onclick=()=>{
+  if(state.timerRunning){syncTimer();state.timerRunning=false}
+  else{state.timerRunning=true;state.lastTick=Date.now()}
+  $("#timerToggle").textContent=state.timerRunning?"暂停":"继续";
+  save();
+};
+$("#timerReset").onclick=()=>{if(confirm("重置本次计时？")){state.elapsed=0;state.lastTick=Date.now();save()}};
+$("#timerToggle").textContent=state.timerRunning?"暂停":"继续";
+
+$("#saveExit").onclick=()=>{syncTimer();save();toast("进度已保存，可以放心退出")};
+$("#exportBtn").onclick=()=>{
+  syncTimer();save();
+  const blob=new Blob([JSON.stringify({version:1,exportedAt:new Date().toISOString(),state},null,2)],{type:"application/json"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="语文专项刷题存档_"+new Date().toISOString().slice(0,10)+".json";a.click();URL.revokeObjectURL(a.href)
+};
+$("#importBtn").onclick=()=>$("#importFile").click();
+$("#importFile").onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  try{
+    const obj=JSON.parse(await f.text());const incoming=obj.state||obj;
+    state={...defaults,...incoming,lastTick:Date.now()};
+    if(!Array.isArray(state.order)||state.order.length!==QUESTIONS.length)state.order=QUESTIONS.map(q=>q.id);
+    save();mode.value=state.mode;category.value=state.category;render();toast("存档导入成功");
+  }catch(err){alert("存档格式无法识别")}
+  e.target.value="";
+};
+$("#clearBtn").onclick=()=>{
+  if(confirm("确定清空所有作答、错题、收藏和计时吗？此操作不可撤销。")){
+    state={...defaults,order:QUESTIONS.map(q=>q.id),lastTick:Date.now()};save();mode.value="all";category.value="ALL";render()
+  }
+};
+const syncInput=$("#syncCode"), syncBtn=$("#syncBtn");
+syncInput.value=state.syncCode||"";
+syncBtn.onclick=async()=>{
+  const code=cleanSyncCode(syncInput.value);
+  if(code.length<8){toast("请设置至少8位同步码");return}
+  state.syncCode=code;localStorage.setItem(STORE_KEY,JSON.stringify(state));
+  const got=await pullCloud(true);render();if(!got)save();
+};
+syncInput.onchange=()=>{syncInput.value=cleanSyncCode(syncInput.value)};
+if(state.syncCode){pullCloud(false).then(()=>render())}
+
+document.addEventListener("keydown",e=>{
+  if(["INPUT","TEXTAREA","SELECT"].includes(document.activeElement.tagName))return;
+  const l=filtered(),q=l[state.index];if(!q)return;
+  if(["1","2","3","4"].includes(e.key)&&!state.answers[q.id]){
+    const choice="ABCD"[+e.key-1];const correct=choice===q.answer;holdId=q.id;state.answers[q.id]={choice,correct,at:new Date().toISOString()};if(!correct)state.wrongBook[q.id]=true;else if(state.mode==="wrong")delete state.wrongBook[q.id];save();render()
+  }else if(e.key==="ArrowRight")move(1);
+  else if(e.key==="ArrowLeft")move(-1);
+  else if((e.key.toLowerCase()==="f"||e.code==="Space")){e.preventDefault();state.favorites[q.id]=!state.favorites[q.id];save();render()}
+});
+render();
+</script>
+</body>
+</html>
